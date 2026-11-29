@@ -19,7 +19,7 @@ Open http://localhost:3000. Choose **Open demo**, expand a route note, then retu
 
 The server binds 127.0.0.1 by default. Set `HOST` to listen elsewhere only behind authentication (see below).
 
-Integration check: `node scripts/check-api.js` (needs MongoDB running). The check starts its own throwaway database (`trailhead_check_…`) and drops it afterwards, so it never touches your development data. Use a disposable database for the check — never point it at real data.
+Integration check: `node scripts/check-api.js` (needs MongoDB running). The check starts its own throwaway database (`trailhead_check_…`) and drops it afterwards, so it never touches your development data. Use a disposable database for the check. Never point it at real data.
 
 Browser smoke test: `node scripts/smoke.mjs` (needs MongoDB running and headless Chrome). It starts its own throwaway database and server on an OS-assigned port, loads the demo in headless Chrome, follows the demo → trail link, records a real pointer click, and verifies both page views share one session, the click appears in the journey and the heatmap, the double-inclusion guard holds, and the dashboard auto-refresh advances. It cleans up the database, server and browser afterwards.
 
@@ -71,7 +71,7 @@ A complete valid click:
 }
 ```
 
-Field rules: `session_id` is a string of 8–80 letters, digits and dashes. `type` is `page_view` or `click`. `url` must be a string with an `http:` or `https:` scheme; only the origin and path are stored. `timestamp` is an ISO 8601 string no earlier than 2020-01-01 and no more than one day in the future. For clicks, `x` and `y` are document coordinates in pixels, `width` and `height` are the document dimensions (each 1–100000 px, and `x`/`y` must lie inside them), and `pointer` is a boolean that is true only when a real pointer produced the click. A valid event returns `201` with an empty body. Anything breaking a rule returns `400` with `{"error": "Invalid event"}`; malformed JSON also returns `400`.
+Field rules: `session_id` is a string of 8 to 80 letters, digits and dashes. `type` is `page_view` or `click`. `url` must be a string with an `http:` or `https:` scheme; only the origin and path are stored. `timestamp` is an ISO 8601 string no earlier than 2020-01-01 and no more than one day in the future. For clicks, `x` and `y` are document coordinates in pixels, `width` and `height` are the document dimensions (each 1 to 100000 px, and `x`/`y` must lie inside them), and `pointer` is a boolean that is true only when a real pointer produced the click. A valid event returns `201` with an empty body. Anything breaking a rule returns `400` with `{"error": "Invalid event"}`; malformed JSON also returns `400`.
 
 ## Demo-only boundary
 
@@ -86,14 +86,14 @@ Cross-origin embedding is closed by default: `POST /api/events` answers CORS onl
 - Clicks use document coordinates, including the scrolled portion. Each position is divided by the document width and height captured at click time. The map shows relative density across layouts. It cannot identify a particular element after a responsive reflow. Only clicks a real pointer produced appear on the map; keyboard-triggered clicks are recorded in the journey but excluded from the heatmap.
 - Every event carries a server receipt time (`receivedAt`). Journeys order by event time, then receipt time, then insertion order, so two events with the same millisecond timestamp still come back in the order they arrived. Session activity spans use the receipt times.
 - Collection is best effort. Offline visits can be lost. Page views correspond to document loads. Client-side routing would need a navigation hook. Including the tracker twice for the same endpoint records one page view, not two.
-- This local, single-site review build exposes anonymous ingestion and dashboard reads — see "Demo-only boundary" above. Compound indexes support session journeys and per-page click queries. Responses are bounded: 100 sessions, 1000 journey events, 5000 clicks per page.
+- This local, single-site review build exposes anonymous ingestion and dashboard reads (see "Demo-only boundary" above). Compound indexes support session journeys and per-page click queries. Responses are bounded: 100 sessions, 1000 journey events, 5000 clicks per page.
 
 ## Technical references
 
-- [MDN — MouseEvent.pageX](https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/pageX) explains the document coordinate system used by the tracker.
-- [MongoDB — Indexes](https://www.mongodb.com/docs/manual/indexes/) describes how indexes support filtered queries.
+- [MDN MouseEvent.pageX](https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/pageX) explains the document coordinate system used by the tracker.
+- [MongoDB Indexes](https://www.mongodb.com/docs/manual/indexes/) describes how indexes support filtered queries.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
 
