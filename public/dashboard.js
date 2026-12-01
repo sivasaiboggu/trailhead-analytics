@@ -61,12 +61,38 @@ function content(result, rows, empty, render, note) {
     h('span', { className: 'sk-line' }), h('span', { className: 'sk-line mid' }), h('span', { className: 'sk-line short' }))
   return h(React.Fragment, null,
     result.loading ? h('p', null, 'Refreshing…') : null,
-    result.error ? h('p', { role: 'alert' }, 'Refresh failed. Showing the last good data.') : null,
+    result.error ? h('p', { role: 'alert' }, 'Refresh failed. Showing what loaded before.') : null,
     note ? h('p', null, note) : null,
     rows.length ? render(rows) : h('p', null, empty))
 }
-// Counts read as words, so "1 event" never comes out as "1 events".
+// Counts read as words, so "1 step" never comes out as "1 steps".
 function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many) }
+// A number that counts up to its value when its view first loads. Later
+// updates set the value at once, so the 10 second auto-refresh never
+// replays the count. Under reduced motion it shows the value at once.
+// The count writes straight to the span instead of going through state,
+// so the count does not re-render the view on every frame.
+function CountUp({ value }) {
+  const ref = useRef(null)
+  const done = useRef(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (done.current) { el.textContent = String(value); return }
+    done.current = true
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = String(value); return }
+    let raf
+    const start = performance.now()
+    const tick = now => {
+      const p = Math.min(1, (now - start) / 600)
+      el.textContent = String(Math.round(value * (1 - Math.pow(1 - p, 3))))
+      if (p < 1) raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [value])
+  return h('span', { ref }, '0')
+}
 function offset(ms) {
   const s = Math.max(0, Math.round(ms / 1000))
   if (s < 60) return s + 's'
@@ -93,19 +119,24 @@ function Sessions({ revision, onSuccess, onError, onStart, onSettle }) {
   const journeyRows = journey.data && journey.path === journeyPath ? journey.data.events : null
   // A pinned session can age out of the newest 100. Its journey then comes
   // back empty, which is not the same as a session with no events, so the
-  // dashboard says so plainly instead of "No events in this session."
+  // dashboard says so plainly instead of "Nothing happened on this visit."
   const agedOut = list.data && id && !list.data.sessions.some(r => r._id === id) && journeyRows !== null && journeyRows.length === 0
-  return h('div', { className: 'columns' },
-    h('article', null, h('h2', null, 'Sessions'), content(list, rows, 'Open the demo to record your first session.', rows => rows.map(row =>
-      h('button', { key: row._id, className: 'row', title: row._id, 'aria-pressed': row._id === id, onClick: () => select(row._id) },
-        h('strong', null, row._id.slice(0, 8)), h('span', null, plural(row.count, 'event', 'events') + ', ' + offset(new Date(row.last) - new Date(row.first)) + ', started ' + new Date(row.first).toLocaleTimeString()), h('small', null, row.firstUrl), h('small', null, 'Last seen ' + new Date(row.last).toLocaleString()))),
-      list.data?.truncated ? 'Showing the first 100 sessions.' : null)),
-    h('article', { className: 'journey', key: id }, h('h2', null, 'User journey'), !id ? h('p', null, 'Select a session to see its events.') :
-      agedOut ? h('p', { role: 'alert' }, 'This session left the newest 100 sessions. Pick another session to see its journey.') :
-      content(journey, journeyRows, 'No events in this session.', rows => h('ol', null, rows.map(e =>
-        h('li', { key: e._id }, h('strong', null, e.type === 'click' ? 'Click' : 'Page view'), h('time', null, when(e).toLocaleString() + ', +' + offset(when(e) - when(rows[0]))), h('small', null, e.url),
-          e.type === 'click' && h('small', null, 'Position (' + e.x + ', ' + e.y + ')')))),
-        journey.data?.truncated ? 'Showing the first 1000 events.' : null)))
+  const steps = rows ? rows.reduce((total, row) => total + row.count, 0) : 0
+  return h(React.Fragment, null,
+    rows && rows.length ? h('p', { className: 'summary' },
+      h('span', null, h('strong', null, h(CountUp, { value: rows.length })), ' visits'),
+      h('span', null, h('strong', null, h(CountUp, { value: steps })), ' steps')) : null,
+    h('div', { className: 'columns' },
+    h('article', null, h('h2', null, 'Sessions'), content(list, rows, 'Open the demo to record your first visit.', rows => rows.map((row, i) =>
+      h('button', { key: row._id, className: 'row row-in', style: { animationDelay: Math.min(i, 8) * 60 + 'ms' }, title: row._id, 'aria-pressed': row._id === id, onClick: () => select(row._id) },
+        h('strong', null, row._id.slice(0, 8)), h('span', null, plural(row.count, 'step', 'steps') + ', ' + offset(new Date(row.last) - new Date(row.first)) + ', started ' + new Date(row.first).toLocaleTimeString()), h('small', null, row.firstUrl), h('small', null, 'Last seen ' + new Date(row.last).toLocaleString()))),
+      list.data?.truncated ? 'Showing the first 100 visits.' : null)),
+    h('article', { className: 'journey', key: id }, h('h2', null, 'How this visit went'), !id ? h('p', null, 'Pick a visit to see what happened.') :
+      agedOut ? h('p', { role: 'alert' }, 'This visit slipped out of the newest 100. Pick another visit to see how it went.') :
+      content(journey, journeyRows, 'Nothing happened on this visit.', rows => h('ol', null, rows.map((e, i) =>
+        h('li', { key: e._id, className: 'item-in', style: { animationDelay: Math.min(i, 9) * 50 + 'ms' } }, h('strong', null, e.type === 'click' ? 'Click' : 'Page opened'), h('time', null, when(e).toLocaleString() + ', +' + offset(when(e) - when(rows[0]))), h('small', null, e.url),
+          e.type === 'click' && h('small', null, 'Clicked at (' + e.x + ', ' + e.y + ')')))),
+        journey.data?.truncated ? 'Showing the first 1000 steps.' : null))))
 }
 function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
   const pages = useData('/api/pages', revision, { onSuccess, onError, onStart, onSettle })
@@ -122,28 +153,30 @@ function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
   const clicksPath = url && '/api/clicks?url=' + encodeURIComponent(url)
   const clicks = useData(clicksPath, revision, { onStart, onSettle })
   const points = clicks.data && clicks.path === clicksPath ? clicks.data.clicks : null
-  return h('article', null, h('h2', null, 'Click map'), content(pages, urls, 'Visit the demo to add a page.', urls =>
+  return h('article', null, h('h2', null, 'Click map'), content(pages, urls, 'Take a walk through the demo to add a page.', urls =>
     h('div', null,
-      pageGone ? h('p', { role: 'alert' }, 'The page you had open is no longer listed. Showing the first page instead.') : null,
-      h('label', null, 'Page URL ', h('select', { value: url, onChange: e => select(e.target.value) }, urls.map(u => h('option', { key: u }, u)))),
-      content(clicks, points, 'This page has no recorded clicks.', points => {
+      pageGone ? h('p', { role: 'alert' }, 'That page is no longer on the list. Showing the first page instead.') : null,
+      h('label', null, 'Page ', h('select', { value: url, onChange: e => select(e.target.value) }, urls.map(u => h('option', { key: u }, u)))),
+      content(clicks, points, 'Nobody has clicked on this page yet.', points => {
         const cells = {}
         for (const p of points) {
           const cell = Math.min(9, Math.floor(10 * p.x / p.width)) + ',' + Math.min(9, Math.floor(10 * p.y / p.height))
           cells[cell] = (cells[cell] || 0) + 1
         }
         const max = Math.max(...Object.values(cells))
-        return h('div', null, h('p', null, plural(points.length, 'click', 'clicks') + '. Positions relative to the full document'),
-          h('p', null, 'Darker = more clicks in that spot'),
+        return h('div', null, h('p', null, plural(points.length, 'click', 'clicks') + '. Each spot sits where it fell on the whole page.'),
+          h('p', null, 'Darker spots got more clicks.'),
           h('div', { className: 'map', role: 'img', 'aria-label': 'Click positions from top left to bottom right' },
-            h('svg', { className: 'contours', viewBox: '0 0 320 180', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' },
-              h('path', { d: 'M30,90 C60,30 140,18 190,40 C240,62 290,40 305,85 C280,140 190,165 130,150 C80,138 10,140 30,90 Z' }),
-              h('path', { d: 'M70,90 C90,55 145,48 180,62 C215,76 255,60 268,88 C250,120 190,132 145,122 C105,114 55,120 70,90 Z' }),
-              h('path', { d: 'M110,90 C122,72 152,68 172,76 C192,84 218,76 228,90 C214,108 178,112 152,106 C130,101 100,106 110,90 Z' })),
+            h('svg', { className: 'trail', viewBox: '0 0 320 180', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' },
+              h('path', { pathLength: '100', d: 'M28,152 C60,128 84,142 118,108 C152,74 196,92 232,58 C258,36 282,44 296,26' })),
             points.map((p, i) => {
             const cell = Math.min(9, Math.floor(10 * p.x / p.width)) + ',' + Math.min(9, Math.floor(10 * p.y / p.height))
             const strength = cells[cell] / max
-            return h('i', { key: i, style: { left: (100 * p.x / p.width) + '%', top: (100 * p.y / p.height) + '%', opacity: 0.35 + 0.65 * strength, width: (14 + 10 * strength) + 'px', height: (14 + 10 * strength) + 'px' } })
+            const style = { left: (100 * p.x / p.width) + '%', top: (100 * p.y / p.height) + '%', opacity: 0.35 + 0.65 * strength, width: (14 + 10 * strength) + 'px', height: (14 + 10 * strength) + 'px' }
+            // The trail line draws first, then the dots land while it is
+            // still drawing, so the map reads as one sequence, not two.
+            if (points.length <= 100) { style.animationDelay = 150 + Math.min(i, 24) * 20 + 'ms' }
+            return h('i', { key: i, className: points.length <= 100 ? 'dot-in' : undefined, style })
           })))
       }, clicks.data?.truncated ? 'Showing the first 5000 clicks.' : null))))
 }
@@ -194,6 +227,9 @@ function App() {
   useEffect(() => {
     if (!refreshing) return
     setSweep(view === 'Click map' ? 90 : 0)
+    // Under reduced motion the needle points at the view and stays there;
+    // the sweep is travel, so it stays off and the bearing still shows.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = setInterval(() => setSweep(s => (s + 90) % 360), 450)
     return () => clearInterval(t)
   }, [refreshing, view])
@@ -202,12 +238,12 @@ function App() {
     if (header) header.style.setProperty('--bearing', (refreshing ? sweep : (view === 'Click map' ? 90 : 0)) + 'deg')
   }, [view, refreshing, sweep])
   const hooks = { onSuccess: markUpdated, onError: markFailed, onStart: markStart, onSettle: markSettle }
-  return h(React.Fragment, null, h('h1', null, 'Visitor activity'),
+  return h(React.Fragment, null, h('h1', null, 'Your trails'),
     h('nav', null, ...['Sessions', 'Click map'].map(v => h('button', { key: v, 'aria-pressed': view === v, onClick: () => set(v) }, v)),
       h('button', { className: 'refresh', onClick: () => refresh(v => v + 1) }, 'Refresh'),
       updated && h('small', { className: 'status' }, 'Updated ' + updated),
       refreshing && h('small', { className: 'status' }, 'Refreshing…'),
-      failed && !refreshing && h('small', { className: 'status' }, 'Refresh failed. Showing the last good data')),
+      failed && !refreshing && h('small', { className: 'status' }, 'Refresh failed. Showing what loaded before.')),
     h('div', { className: 'view', key: view }, h(view === 'Sessions' ? Sessions : Heatmap, { revision, ...hooks })))
 }
 ReactDOM.createRoot(document.getElementById('app')).render(h(App))
