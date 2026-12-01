@@ -57,13 +57,16 @@ function useData(path, revision, hooks = {}) {
 // note carries a truncation line when the response says results were cut.
 function content(result, rows, empty, render, note) {
   if (result.error && !rows) return h('p', { role: 'alert' }, 'Could not load data. Use Refresh to try again.')
-  if (!rows) return h('p', null, 'Loading…')
+  if (!rows) return h('div', { className: 'skeleton', role: 'status', 'aria-label': 'Loading' },
+    h('span', { className: 'sk-line' }), h('span', { className: 'sk-line mid' }), h('span', { className: 'sk-line short' }))
   return h(React.Fragment, null,
     result.loading ? h('p', null, 'Refreshing…') : null,
     result.error ? h('p', { role: 'alert' }, 'Refresh failed. Showing the last good data.') : null,
     note ? h('p', null, note) : null,
     rows.length ? render(rows) : h('p', null, empty))
 }
+// Counts read as words, so "1 event" never comes out as "1 events".
+function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many) }
 function offset(ms) {
   const s = Math.max(0, Math.round(ms / 1000))
   if (s < 60) return s + 's'
@@ -95,9 +98,9 @@ function Sessions({ revision, onSuccess, onError, onStart, onSettle }) {
   return h('div', { className: 'columns' },
     h('article', null, h('h2', null, 'Sessions'), content(list, rows, 'Open the demo to record your first session.', rows => rows.map(row =>
       h('button', { key: row._id, className: 'row', title: row._id, 'aria-pressed': row._id === id, onClick: () => select(row._id) },
-        h('strong', null, row._id.slice(0, 8)), h('span', null, row.count + ' events, ' + offset(new Date(row.last) - new Date(row.first)) + ', started ' + new Date(row.first).toLocaleTimeString()), h('small', null, row.firstUrl), h('small', null, 'Last seen ' + new Date(row.last).toLocaleString()))),
+        h('strong', null, row._id.slice(0, 8)), h('span', null, plural(row.count, 'event', 'events') + ', ' + offset(new Date(row.last) - new Date(row.first)) + ', started ' + new Date(row.first).toLocaleTimeString()), h('small', null, row.firstUrl), h('small', null, 'Last seen ' + new Date(row.last).toLocaleString()))),
       list.data?.truncated ? 'Showing the first 100 sessions.' : null)),
-    h('article', null, h('h2', null, 'User journey'), !id ? h('p', null, 'Select a session to see its events.') :
+    h('article', { className: 'journey', key: id }, h('h2', null, 'User journey'), !id ? h('p', null, 'Select a session to see its events.') :
       agedOut ? h('p', { role: 'alert' }, 'This session left the newest 100 sessions. Pick another session to see its journey.') :
       content(journey, journeyRows, 'No events in this session.', rows => h('ol', null, rows.map(e =>
         h('li', { key: e._id }, h('strong', null, e.type === 'click' ? 'Click' : 'Page view'), h('time', null, when(e).toLocaleString() + ', +' + offset(when(e) - when(rows[0]))), h('small', null, e.url),
@@ -130,9 +133,14 @@ function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
           cells[cell] = (cells[cell] || 0) + 1
         }
         const max = Math.max(...Object.values(cells))
-        return h('div', null, h('p', null, points.length + ' clicks. Positions relative to the full document'),
+        return h('div', null, h('p', null, plural(points.length, 'click', 'clicks') + '. Positions relative to the full document'),
           h('p', null, 'Darker = more clicks in that spot'),
-          h('div', { className: 'map', role: 'img', 'aria-label': 'Click positions from top left to bottom right' }, points.map((p, i) => {
+          h('div', { className: 'map', role: 'img', 'aria-label': 'Click positions from top left to bottom right' },
+            h('svg', { className: 'contours', viewBox: '0 0 320 180', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' },
+              h('path', { d: 'M30,90 C60,30 140,18 190,40 C240,62 290,40 305,85 C280,140 190,165 130,150 C80,138 10,140 30,90 Z' }),
+              h('path', { d: 'M70,90 C90,55 145,48 180,62 C215,76 255,60 268,88 C250,120 190,132 145,122 C105,114 55,120 70,90 Z' }),
+              h('path', { d: 'M110,90 C122,72 152,68 172,76 C192,84 218,76 228,90 C214,108 178,112 152,106 C130,101 100,106 110,90 Z' })),
+            points.map((p, i) => {
             const cell = Math.min(9, Math.floor(10 * p.x / p.width)) + ',' + Math.min(9, Math.floor(10 * p.y / p.height))
             const strength = cells[cell] / max
             return h('i', { key: i, style: { left: (100 * p.x / p.width) + '%', top: (100 * p.y / p.height) + '%', opacity: 0.35 + 0.65 * strength, width: (14 + 10 * strength) + 'px', height: (14 + 10 * strength) + 'px' } })
@@ -145,6 +153,7 @@ function App() {
   const [updated, setUpdated] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const [failed, setFailed] = useState(false)
+  const [sweep, setSweep] = useState(0)
   const activeFetches = useRef(0)
   // "Updated" advances only when the active view's data loads (L2).
   const markUpdated = useCallback(() => { setUpdated(new Date().toLocaleTimeString()); setFailed(false) }, [])
@@ -176,13 +185,29 @@ function App() {
     document.addEventListener('visibilitychange', onVisibility)
     return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility) }
   }, [])
+  // The compass needle points at the view being read: north for
+  // Sessions, east for Click map. While a fetch is in flight it
+  // sweeps a quarter turn every 450ms, then eases back to the
+  // bearing of the current view. The bearing lives on the header
+  // element as a CSS variable, so the needle transition runs in
+  // the stylesheet and stays still under reduced motion.
+  useEffect(() => {
+    if (!refreshing) return
+    setSweep(view === 'Click map' ? 90 : 0)
+    const t = setInterval(() => setSweep(s => (s + 90) % 360), 450)
+    return () => clearInterval(t)
+  }, [refreshing, view])
+  useEffect(() => {
+    const header = document.querySelector('header.site')
+    if (header) header.style.setProperty('--bearing', (refreshing ? sweep : (view === 'Click map' ? 90 : 0)) + 'deg')
+  }, [view, refreshing, sweep])
   const hooks = { onSuccess: markUpdated, onError: markFailed, onStart: markStart, onSettle: markSettle }
   return h(React.Fragment, null, h('h1', null, 'Visitor activity'),
     h('nav', null, ...['Sessions', 'Click map'].map(v => h('button', { key: v, 'aria-pressed': view === v, onClick: () => set(v) }, v)),
       h('button', { className: 'refresh', onClick: () => refresh(v => v + 1) }, 'Refresh'),
-      updated && h('small', null, 'Updated ' + updated),
-      refreshing && h('small', null, 'Refreshing…'),
-      failed && !refreshing && h('small', null, 'Refresh failed. Showing the last good data')),
-    h(view === 'Sessions' ? Sessions : Heatmap, { revision, ...hooks }))
+      updated && h('small', { className: 'status' }, 'Updated ' + updated),
+      refreshing && h('small', { className: 'status' }, 'Refreshing…'),
+      failed && !refreshing && h('small', { className: 'status' }, 'Refresh failed. Showing the last good data')),
+    h('div', { className: 'view', key: view }, h(view === 'Sessions' ? Sessions : Heatmap, { revision, ...hooks })))
 }
 ReactDOM.createRoot(document.getElementById('app')).render(h(App))
