@@ -30,3 +30,10 @@ test('an invalid connection string fails fast without printing it', async () => 
   assert.ok(!stdout.includes('not-a-valid-uri') && !stderr.includes('not-a-valid-uri'), 'bad URI printed')
   assert.match(stderr, /MongoDB startup failed at parse connection string/)
 })
+
+test('a non-numeric PORT exits with one clear line', async () => {
+  const { code, stdout, stderr } = await runServer({ PORT: 'abc' })
+  assert.equal(code, 1)
+  assert.match(stderr, /Invalid PORT "abc"/)
+  assert.ok(!stderr.includes(' at ') && !stderr.includes('Error:'), 'no raw stack trace')
+})

@@ -23,7 +23,7 @@ Integration check: `node scripts/check-api.js` (needs MongoDB running). The chec
 
 Browser smoke test: `node scripts/smoke.mjs` (needs MongoDB running and headless Chrome). It starts its own throwaway database and server on an OS-assigned port, loads the demo in headless Chrome, follows the demo → trail link, records a real pointer click, and verifies both page views share one session, the click appears in the journey and the heatmap, the double-inclusion guard holds, and the dashboard auto-refresh advances. It cleans up the database, server and browser afterwards.
 
-For an existing MongoDB instance, skip Compose and set `MONGODB_URI` to a connection string including the database name. The default is `mongodb://127.0.0.1:27017/trailhead`. The server reads `PORT` (default 3000) and `ALLOWED_ORIGINS` (see below).
+For an existing MongoDB instance, skip Compose and set `MONGODB_URI` to a connection string including the database name. The default is `mongodb://127.0.0.1:27017/trailhead`. The server reads `PORT` (default 3000, a whole number from 0 to 65535) and `ALLOWED_ORIGINS` (see below).
 
 ## Embed
 
@@ -38,11 +38,11 @@ For HTTPS pages serve the tracker and API from an HTTPS origin. The script sends
 | Method and path | Result |
 | --- | --- |
 | POST /api/events | Validate and store one event. Returns 201 on success and 400 for invalid input. |
-| GET /api/sessions | Session IDs, counts, first and last activity, and first page, newest first. Limited to the 100 most recently active sessions. |
-| GET /api/sessions/:id | Events in ascending event-time order (ties broken by server receipt time, then insertion order). Limited to 1000 events. |
+| GET /api/sessions | Session IDs, counts, first and last activity, and first page, newest first. Limited to the 100 most recently active sessions. Returns `{"sessions": […], "truncated": false}`; `truncated` is true when more sessions exist past the cap. |
+| GET /api/sessions/:id | Events in ascending event-time order (ties broken by server receipt time, then insertion order). Limited to 1000 events. Returns `{"events": […], "truncated": false}`; `truncated` is true when more events exist past the cap. |
 | GET /api/pages | Distinct tracked page URLs. |
-| GET /api/clicks?url=… | Pointer-click positions and source document dimensions for one page (keyboard clicks excluded). URL-encode the page URL. Limited to 5000 clicks. |
-| GET /health | Liveness probe. Returns `{"status": "ok"}` once the server is up (MongoDB connected). |
+| GET /api/clicks?url=… | Pointer-click positions and source document dimensions for one page (keyboard clicks excluded). URL-encode the page URL; a query string or fragment on it is ignored. Limited to 5000 clicks. Returns `{"clicks": […], "truncated": false}`; `truncated` is true when more clicks exist past the cap. |
+| GET /health | Liveness probe. Returns `{"status": "ok"}` when the database answers, and 503 with `{"status": "unavailable"}` when it does not. |
 
 A complete valid page view:
 
@@ -71,7 +71,7 @@ A complete valid click:
 }
 ```
 
-Field rules: `session_id` is a string of 8 to 80 letters, digits and dashes. `type` is `page_view` or `click`. `url` must be a string with an `http:` or `https:` scheme; only the origin and path are stored. `timestamp` is an ISO 8601 string no earlier than 2020-01-01 and no more than one day in the future. For clicks, `x` and `y` are document coordinates in pixels, `width` and `height` are the document dimensions (each 1 to 100000 px, and `x`/`y` must lie inside them), and `pointer` is a boolean that is true only when a real pointer produced the click. A valid event returns `201` with an empty body. Anything breaking a rule returns `400` with `{"error": "Invalid event"}`; malformed JSON also returns `400`.
+Field rules: `session_id` is a string of 8 to 80 letters, digits and dashes. `type` is `page_view` or `click`. `url` must be a string with an `http:` or `https:` scheme; only the origin and path are stored. `timestamp` is an ISO 8601 string with an explicit zone (`Z` or a numeric offset), no earlier than 2020-01-01 and no more than one day in the future. For clicks, `x` and `y` are document coordinates in pixels, `width` and `height` are the document dimensions (each 1 to 100000 px, and `x`/`y` must lie inside them), and `pointer` is a boolean that is true only when a real pointer produced the click. A valid event returns `201` with an empty body. Anything breaking a rule returns `400` with `{"error": "Invalid event"}`; malformed JSON also returns `400`.
 
 ## Demo-only boundary
 
@@ -81,12 +81,12 @@ Cross-origin embedding is closed by default: `POST /api/events` answers CORS onl
 
 ## Design decisions
 
-- A session expires after 30 minutes without a tracked event. Tabs on the same origin share local storage. When storage is blocked, the session lasts for the current document. A stored session is only reused when it is well formed (a non-empty string id and a finite activity time); anything else is discarded and a fresh session is generated.
+- A session expires after 30 minutes without a tracked event. Tabs on the same origin share local storage. When storage is blocked, the session lasts for the current document. A stored session is only reused when it is well formed (a non-empty string id and a finite activity time); anything else is discarded and a fresh session is generated. A stored activity time ahead of the client clock counts as expired, so a session is never reused indefinitely.
 - Page identity uses the origin and path. Query strings and fragments are discarded at collection and ingestion. The tracker never reads form values.
 - Clicks use document coordinates, including the scrolled portion. Each position is divided by the document width and height captured at click time. The map shows relative density across layouts. It cannot identify a particular element after a responsive reflow. Only clicks a real pointer produced appear on the map; keyboard-triggered clicks are recorded in the journey but excluded from the heatmap.
 - Every event carries a server receipt time (`receivedAt`). Journeys order by event time, then receipt time, then insertion order, so two events with the same millisecond timestamp still come back in the order they arrived. Session activity spans use the receipt times.
-- Collection is best effort. Offline visits can be lost. Page views correspond to document loads. Client-side routing would need a navigation hook. Including the tracker twice for the same endpoint records one page view, not two.
-- This local, single-site review build exposes anonymous ingestion and dashboard reads (see "Demo-only boundary" above). Compound indexes support session journeys and per-page click queries. Responses are bounded: 100 sessions, 1000 journey events, 5000 clicks per page.
+- Collection is best effort. Offline visits can be lost. A send the server rejects, or one that never reaches it, writes one console warning per session so the loss is visible. Page views correspond to document loads. Client-side routing would need a navigation hook. Including the tracker twice for the same endpoint records one page view, not two.
+- This local, single-site review build exposes anonymous ingestion and dashboard reads (see "Demo-only boundary" above). Compound indexes support session journeys and per-page click queries. Responses are bounded: 100 sessions, 1000 journey events, 5000 clicks per page, and each bounded response says when it cut results short.
 
 ## Technical references
 

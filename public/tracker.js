@@ -32,17 +32,27 @@
     } catch { return null }
   }
   let session = null
+  // One warning per session when a send fails, so a rejected or lost
+  // event is visible in the console without ever throwing into the host
+  // page or spamming it on every click.
+  let warnedFor = null
   function send(type, geometry = {}) {
     const now = Date.now()
     const stored = loadSession()
     if (stored) session = stored
-    if (!validSession(session) || now - session.last >= 1800000)
+    // A stored activity time ahead of the client clock gives a negative
+    // gap, which never expires on its own. Treat it as expired.
+    if (!validSession(session) || now - session.last >= 1800000 || now - session.last < 0)
       session = { id: crypto.randomUUID ? crypto.randomUUID() : now.toString(36) + '-' + Math.random().toString(36).slice(2), last: now }
     session.last = now
     try { localStorage.setItem(key, JSON.stringify(session)) } catch {}
     fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'omit', keepalive: true,
       body: JSON.stringify({ session_id: session.id, type, url: location.origin + location.pathname, timestamp: new Date(now).toISOString(), ...geometry })
-    }).catch(() => {})
+    }).then(r => {
+      if (!r.ok && warnedFor !== session.id) { warnedFor = session.id; console.warn('[trailhead] the server rejected an event; this visit may not be recorded') }
+    }).catch(() => {
+      if (warnedFor !== session.id) { warnedFor = session.id; console.warn('[trailhead] the server could not be reached; this visit may not be recorded') }
+    })
   }
   send('page_view')
   document.addEventListener('click', e => {

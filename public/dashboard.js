@@ -16,18 +16,28 @@ function trackFetch(promise) {
   return promise
 }
 
-// Fetches one path for the current revision. The previous request is never
-// aborted: a stale response is simply ignored, and the last good data stays
-// visible while the next fetch runs (M1). result.loading tells the view a
-// refresh is in progress; result.error keeps the old data beside the failure.
+// One hung request must not stall auto-refresh forever: every fetch gets
+// a 10 second abort, and a timeout settles like any other failure, which
+// clears inFlight and shows the error state.
+const FETCH_TIMEOUT_MS = 10000
+
+// Fetches one path for the current revision. A superseded request is
+// aborted, and a stale response is ignored. Data is tagged with its path:
+// when the path changes the old data is cleared, so an error never shows
+// another session's journey under a last-good-data banner. result.loading
+// tells the view a refresh is in progress; result.error keeps the old
+// data beside the failure when it still belongs to the same path.
 function useData(path, revision, hooks = {}) {
   const [result, set] = useState({})
   const latest = useRef(0)
   useEffect(() => {
     if (!path) return
     const seq = ++latest.current
-    set(prev => ({ ...prev, loading: true, error: undefined }))
-    trackFetch(fetch(path).then(r => {
+    const ctrl = new AbortController()
+    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS)
+    set(prev => prev.path === path ? { ...prev, loading: true, error: undefined } : { path, loading: true })
+    hooks.onStart?.()
+    trackFetch(fetch(path, { signal: ctrl.signal }).then(r => {
       if (!r.ok) throw Error('Request failed')
       return r.json()
     }).then(data => {
@@ -38,18 +48,21 @@ function useData(path, revision, hooks = {}) {
       if (seq !== latest.current) return
       set(prev => ({ ...prev, path, revision, loading: false, error: e.message }))
       hooks.onError?.()
-    }))
-    return () => { latest.current++ }
+    }).finally(() => { clearTimeout(timer); hooks.onSettle?.() }))
+    return () => { latest.current++; ctrl.abort(); clearTimeout(timer) }
   }, [path, revision])
   return result
 }
-function content(result, empty, render) {
-  if (result.error && !result.data) return h('p', { role: 'alert' }, 'Could not load data. Use Refresh to try again.')
-  if (!result.data) return h('p', null, 'Loading…')
+// rows is the array to render, or null while it belongs to no path yet.
+// note carries a truncation line when the response says results were cut.
+function content(result, rows, empty, render, note) {
+  if (result.error && !rows) return h('p', { role: 'alert' }, 'Could not load data. Use Refresh to try again.')
+  if (!rows) return h('p', null, 'Loading…')
   return h(React.Fragment, null,
     result.loading ? h('p', null, 'Refreshing…') : null,
-    result.error ? h('p', { role: 'alert' }, 'Refresh failed — showing the last good data.') : null,
-    result.data.length ? render(result.data) : h('p', null, empty))
+    result.error ? h('p', { role: 'alert' }, 'Refresh failed. Showing the last good data.') : null,
+    note ? h('p', null, note) : null,
+    rows.length ? render(rows) : h('p', null, empty))
 }
 function offset(ms) {
   const s = Math.max(0, Math.round(ms / 1000))
@@ -61,41 +74,70 @@ function offset(ms) {
 // Journey rows show the event time the tracker sent; the sessions list shows
 // the server receipt span. Both order by event time, then receipt time.
 const when = e => new Date(e.timestamp)
-function Sessions({ revision, onSuccess, onError }) {
-  const list = useData('/api/sessions', revision, { onSuccess, onError })
+function Sessions({ revision, onSuccess, onError, onStart, onSettle }) {
+  const list = useData('/api/sessions', revision, { onSuccess, onError, onStart, onSettle })
   const [selected, select] = useState('')
-  const id = selected || list.data?.[0]?._id
-  const journey = useData(id && '/api/sessions/' + encodeURIComponent(id), revision)
+  // The selection is pinned the first time data loads. A newer session
+  // arriving during auto-refresh must not switch the journey out from
+  // under the reader; only a click on another row changes it.
+  useEffect(() => {
+    if (!selected && list.data?.sessions?.length) select(list.data.sessions[0]._id)
+  }, [list.data])
+  const rows = list.data && list.path === '/api/sessions' ? list.data.sessions : null
+  const id = selected || null
+  const journeyPath = id && '/api/sessions/' + encodeURIComponent(id)
+  const journey = useData(journeyPath, revision, { onStart, onSettle })
+  const journeyRows = journey.data && journey.path === journeyPath ? journey.data.events : null
+  // A pinned session can age out of the newest 100. Its journey then comes
+  // back empty, which is not the same as a session with no events, so the
+  // dashboard says so plainly instead of "No events in this session."
+  const agedOut = list.data && id && !list.data.sessions.some(r => r._id === id) && journeyRows !== null && journeyRows.length === 0
   return h('div', { className: 'columns' },
-    h('article', null, h('h2', null, 'Sessions'), content(list, 'Open the demo to record your first session.', rows => rows.map(row =>
+    h('article', null, h('h2', null, 'Sessions'), content(list, rows, 'Open the demo to record your first session.', rows => rows.map(row =>
       h('button', { key: row._id, className: 'row', title: row._id, 'aria-pressed': row._id === id, onClick: () => select(row._id) },
-        h('strong', null, row._id.slice(0, 8)), h('span', null, row.count + ' events · ' + offset(new Date(row.last) - new Date(row.first)) + ' · started ' + new Date(row.first).toLocaleTimeString()), h('small', null, row.firstUrl), h('small', null, 'Last seen ' + new Date(row.last).toLocaleString()))))),
-    h('article', null, h('h2', null, 'User journey'), id ? content(journey, 'No events in this session.', rows => h('ol', null, rows.map(e =>
-      h('li', { key: e._id }, h('strong', null, e.type === 'click' ? 'Click' : 'Page view'), h('time', null, when(e).toLocaleString() + ' · +' + offset(when(e) - when(rows[0]))), h('small', null, e.url),
-        e.type === 'click' && h('small', null, 'Position (' + e.x + ', ' + e.y + ')'))))) : h('p', null, 'Select a session to see its events.')))
+        h('strong', null, row._id.slice(0, 8)), h('span', null, row.count + ' events, ' + offset(new Date(row.last) - new Date(row.first)) + ', started ' + new Date(row.first).toLocaleTimeString()), h('small', null, row.firstUrl), h('small', null, 'Last seen ' + new Date(row.last).toLocaleString()))),
+      list.data?.truncated ? 'Showing the first 100 sessions.' : null)),
+    h('article', null, h('h2', null, 'User journey'), !id ? h('p', null, 'Select a session to see its events.') :
+      agedOut ? h('p', { role: 'alert' }, 'This session left the newest 100 sessions. Pick another session to see its journey.') :
+      content(journey, journeyRows, 'No events in this session.', rows => h('ol', null, rows.map(e =>
+        h('li', { key: e._id }, h('strong', null, e.type === 'click' ? 'Click' : 'Page view'), h('time', null, when(e).toLocaleString() + ', +' + offset(when(e) - when(rows[0]))), h('small', null, e.url),
+          e.type === 'click' && h('small', null, 'Position (' + e.x + ', ' + e.y + ')')))),
+        journey.data?.truncated ? 'Showing the first 1000 events.' : null)))
 }
-function Heatmap({ revision, onSuccess, onError }) {
-  const pages = useData('/api/pages', revision, { onSuccess, onError })
+function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
+  const pages = useData('/api/pages', revision, { onSuccess, onError, onStart, onSettle })
   const [selected, select] = useState('')
-  const url = selected || pages.data?.[0]
-  const clicks = useData(url && '/api/clicks?url=' + encodeURIComponent(url), revision)
-  return h('article', null, h('h2', null, 'Click map'), content(pages, 'Visit the demo to add a page.', urls =>
-    h('div', null, h('label', null, 'Page URL ', h('select', { value: url, onChange: e => select(e.target.value) }, urls.map(u => h('option', { key: u }, u)))),
-      content(clicks, 'This page has no recorded clicks.', points => {
+  // The page is pinned the first time data loads, the same way the
+  // session is pinned. If it later leaves the pages list, the first page
+  // is shown instead, with a note saying so, so the select never blanks.
+  useEffect(() => {
+    if (!selected && pages.data?.length) select(pages.data[0])
+  }, [pages.data])
+  const urls = pages.data && pages.path === '/api/pages' ? pages.data : null
+  const pageGone = selected && urls && !urls.includes(selected)
+  const url = !pageGone && selected ? selected : urls?.[0]
+  const clicksPath = url && '/api/clicks?url=' + encodeURIComponent(url)
+  const clicks = useData(clicksPath, revision, { onStart, onSettle })
+  const points = clicks.data && clicks.path === clicksPath ? clicks.data.clicks : null
+  return h('article', null, h('h2', null, 'Click map'), content(pages, urls, 'Visit the demo to add a page.', urls =>
+    h('div', null,
+      pageGone ? h('p', { role: 'alert' }, 'The page you had open is no longer listed. Showing the first page instead.') : null,
+      h('label', null, 'Page URL ', h('select', { value: url, onChange: e => select(e.target.value) }, urls.map(u => h('option', { key: u }, u)))),
+      content(clicks, points, 'This page has no recorded clicks.', points => {
         const cells = {}
         for (const p of points) {
           const cell = Math.min(9, Math.floor(10 * p.x / p.width)) + ',' + Math.min(9, Math.floor(10 * p.y / p.height))
           cells[cell] = (cells[cell] || 0) + 1
         }
         const max = Math.max(...Object.values(cells))
-        return h('div', null, h('p', null, points.length + ' clicks · Positions relative to the full document'),
+        return h('div', null, h('p', null, points.length + ' clicks. Positions relative to the full document'),
           h('p', null, 'Darker = more clicks in that spot'),
           h('div', { className: 'map', role: 'img', 'aria-label': 'Click positions from top left to bottom right' }, points.map((p, i) => {
             const cell = Math.min(9, Math.floor(10 * p.x / p.width)) + ',' + Math.min(9, Math.floor(10 * p.y / p.height))
             const strength = cells[cell] / max
             return h('i', { key: i, style: { left: (100 * p.x / p.width) + '%', top: (100 * p.y / p.height) + '%', opacity: 0.35 + 0.65 * strength, width: (14 + 10 * strength) + 'px', height: (14 + 10 * strength) + 'px' } })
           })))
-      }))))
+      }, clicks.data?.truncated ? 'Showing the first 5000 clicks.' : null))))
 }
 function App() {
   const [view, set] = useState('Sessions')
@@ -103,31 +145,44 @@ function App() {
   const [updated, setUpdated] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const [failed, setFailed] = useState(false)
+  const activeFetches = useRef(0)
   // "Updated" advances only when the active view's data loads (L2).
   const markUpdated = useCallback(() => { setUpdated(new Date().toLocaleTimeString()); setFailed(false) }, [])
   const markFailed = useCallback(() => setFailed(true), [])
+  // The refreshing indicator is derived from fetch starts and settles,
+  // not from a timer that re-renders the app four times a second.
+  const markStart = useCallback(() => { activeFetches.current++; setRefreshing(true) }, [])
+  const markSettle = useCallback(() => {
+    activeFetches.current = Math.max(0, activeFetches.current - 1)
+    if (activeFetches.current === 0) setRefreshing(false)
+  }, [])
   useEffect(() => {
     let stopped = false
     let timer
     const tick = () => {
-      if (stopped) return
+      if (stopped || document.hidden) return
       if (inFlight > 0) { timer = setTimeout(tick, 1000); return }
       refresh(v => v + 1)
       timer = setTimeout(tick, 10000)
     }
     timer = setTimeout(tick, 10000)
-    return () => { stopped = true; clearTimeout(timer) }
+    // The poller pauses while the tab is hidden and resumes when it comes
+    // back, so the dashboard only refreshes while it is visible.
+    const onVisibility = () => {
+      clearTimeout(timer)
+      if (document.hidden) { activeFetches.current = 0; setRefreshing(false) }
+      else if (!stopped) timer = setTimeout(tick, 10000)
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', onVisibility) }
   }, [])
-  useEffect(() => {
-    const timer = setInterval(() => setRefreshing(inFlight > 0), 250)
-    return () => clearInterval(timer)
-  }, [])
-  return h(React.Fragment, null, h('p', { className: 'eyebrow' }, 'SITE ANALYTICS'), h('h1', null, 'Visitor activity'),
+  const hooks = { onSuccess: markUpdated, onError: markFailed, onStart: markStart, onSettle: markSettle }
+  return h(React.Fragment, null, h('h1', null, 'Visitor activity'),
     h('nav', null, ...['Sessions', 'Click map'].map(v => h('button', { key: v, 'aria-pressed': view === v, onClick: () => set(v) }, v)),
       h('button', { className: 'refresh', onClick: () => refresh(v => v + 1) }, 'Refresh'),
       updated && h('small', null, 'Updated ' + updated),
       refreshing && h('small', null, 'Refreshing…'),
-      failed && !refreshing && h('small', null, 'Refresh failed — showing the last good data')),
-    h(view === 'Sessions' ? Sessions : Heatmap, { revision, onSuccess: markUpdated, onError: markFailed }))
+      failed && !refreshing && h('small', null, 'Refresh failed. Showing the last good data')),
+    h(view === 'Sessions' ? Sessions : Heatmap, { revision, ...hooks }))
 }
 ReactDOM.createRoot(document.getElementById('app')).render(h(App))

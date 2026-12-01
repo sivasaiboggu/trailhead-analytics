@@ -7,8 +7,13 @@ export function parseEvent(body) {
   if (typeof url !== 'string') throw Error('Invalid URL')
   const page = new URL(url)
   if (!['https:', 'http:'].includes(page.protocol)) throw Error('Invalid URL')
+  // The timestamp must be a strict ISO 8601 string with an explicit zone
+  // (Z or a numeric offset). A timezone-less wall-clock string means a
+  // different instant on clients in different timezones, and a non-ISO
+  // string is not what the README promises.
+  if (typeof timestamp !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(timestamp)) throw Error('Invalid timestamp')
   const time = new Date(timestamp)
-  if (typeof timestamp !== 'string' || !Number.isFinite(+time)) throw Error('Invalid timestamp')
+  if (!Number.isFinite(+time)) throw Error('Invalid timestamp')
   // A client clock may drift, but not by years (M8): reject timestamps before
   // 2020 or more than one day in the future.
   if (+time < EARLIEST || +time > Date.now() + 86400000) throw Error('Timestamp outside the sane window')

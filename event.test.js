@@ -14,3 +14,8 @@ test('records the pointer flag on clicks', () => {
   assert.equal(parseEvent({ ...view, type: 'click', x: 0, y: 0, width: 320, height: 640, pointer: false }).pointer, false)
   assert.equal(parseEvent({ ...view, type: 'click', x: 0, y: 0, width: 320, height: 640 }).pointer, false)
 })
+test('rejects timezone-less and non-ISO timestamps, accepts an offset', () => {
+  assert.throws(() => parseEvent({ ...view, timestamp: '2026-01-01T10:00:00' }))
+  assert.throws(() => parseEvent({ ...view, timestamp: 'January 1, 2026' }))
+  assert.equal(parseEvent({ ...view, timestamp: '2026-01-01T10:00:00+05:30' }).timestamp.toISOString(), '2026-01-01T04:30:00.000Z')
+})
