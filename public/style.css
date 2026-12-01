@@ -30,9 +30,9 @@
   --radius-card:10px;
   --radius-control:8px;
   --radius-pin:2px;
+  --sky:#efe8d6;
   --font:'Spectral',Georgia,'Times New Roman',serif;
-  --ease-out:cubic-bezier(.23,1,.32,1);
-  --ease-needle:cubic-bezier(.32,.72,0,1);
+  --ease-out:cubic-bezier(.22,1,.36,1);
 }
 html,body{overflow-x:clip}
 html{-webkit-tap-highlight-color:transparent}
@@ -51,7 +51,7 @@ header.site{position:relative;display:flex;align-items:center;gap:16px;padding:1
 .compass .ring{fill:none;stroke:var(--pine);stroke-width:1.5}
 .compass .tick{stroke:var(--pine);stroke-width:1.5;stroke-linecap:round}
 .compass .tick-north{stroke:var(--clay);stroke-width:2}
-.compass-needle{fill:var(--clay);transform:rotate(var(--bearing,0deg));transform-box:fill-box;transform-origin:center;transition:transform 400ms var(--ease-needle)}
+.compass-needle{fill:var(--clay);transform:rotate(var(--bearing,0deg));transform-box:fill-box;transform-origin:center;transition:transform 400ms var(--ease-out)}
 .compass .hub{fill:var(--pine)}
 header.site a{flex-shrink:0;margin-left:auto}
 a{color:var(--pine);text-underline-offset:3px;transition:text-underline-offset 120ms var(--ease-out)}
@@ -59,6 +59,17 @@ a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{
 main{max-width:1100px;margin:auto;padding:44px max(24px,4vw)}
 h1{font-size:clamp(40px,6vw,64px);font-weight:600;line-height:1.05;color:var(--pine);margin:8px 0 12px;letter-spacing:-.02em;text-wrap:balance;overflow-wrap:break-word;min-width:0}
 h2{font-size:26px;font-weight:600;line-height:1.2;color:var(--pine);margin:0 0 20px;text-wrap:balance;overflow-wrap:break-word;min-width:0}
+.lede{font-size:20px;line-height:1.5;font-style:italic;color:var(--muted);margin:0 0 24px;max-width:65ch}
+.scene{margin:0 0 24px;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;background:var(--sky)}
+.scene svg{display:block;width:100%;height:200px}
+.route-meta{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px;font-variant-numeric:tabular-nums}
+.route-meta + p{margin:0;max-width:none}
+.note{margin:0 0 8px}
+.note + .map{margin-top:16px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin:0 0 24px}
+.facts div{padding:12px 0;border-bottom:1px solid var(--hairline)}
+.facts dt{font-size:13px;font-weight:500;color:var(--muted)}
+.facts dd{margin:4px 0 0;font-size:20px;font-weight:600;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
 article p{max-width:65ch}
 .summary{display:flex;gap:32px;flex-wrap:wrap;margin:0 0 20px}
 .summary span{display:block;font-size:14px;color:var(--muted)}
@@ -72,7 +83,7 @@ button:active{transform:scale(.96)}
 button[aria-pressed=true]{background:var(--pine);color:var(--card);border-color:var(--pine)}
 button[aria-pressed=true] small{color:var(--card)}
 [role=alert]{border:1px solid var(--clay);border-radius:var(--radius-control);padding:12px 16px;background:var(--card);color:var(--clay)}
-.columns{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2fr);gap:16px}
+.columns{display:grid;grid-template-columns:minmax(250px,1fr) minmax(0,2fr);gap:16px;align-items:start}
 article{position:relative;background:var(--card);padding:24px;border:1px solid var(--hairline);border-radius:var(--radius-card)}
 article::before{content:"";position:absolute;top:-4px;left:50%;width:8px;height:8px;background:var(--pine);border-radius:var(--radius-pin);transform:translateX(-50%)}
 small,time{display:block;font-size:13px;font-weight:500;color:var(--muted);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
@@ -90,16 +101,13 @@ select{max-width:100%;font-size:16px;caret-color:var(--pine)}
 .map svg.trail path{fill:none;stroke:var(--trail);stroke-width:2;stroke-linecap:round}
 .map i{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--clay);transform:translate(-50%,-50%)}
 details{padding:16px 0;border-top:1px solid var(--hairline)}
-table{border-collapse:collapse;margin:0 0 20px}
-th,td{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid var(--hairline);font-variant-numeric:tabular-nums}
-th{font-weight:600}
 .skip:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip:focus-visible{position:absolute;left:16px;top:8px;z-index:1;background:var(--pine);color:var(--card);padding:8px 16px;border-radius:var(--radius-control)}
 .skeleton{padding:4px 0}
 .sk-line{display:block;height:12px;border-radius:var(--radius-control);background:var(--hairline);margin:12px 0}
 .sk-line.mid{width:84%}
 .sk-line.short{width:62%}
-@media(max-width:690px){.columns{grid-template-columns:1fr}main{padding:32px 16px}article{padding:16px}}
+@media(max-width:690px){.columns{grid-template-columns:1fr}main{padding:32px 16px}article{padding:16px}.facts{grid-template-columns:1fr}.lede{font-size:18px}.scene svg{height:140px}}
 @media(pointer:coarse){button,select{min-height:44px}}
 @media(prefers-reduced-motion:no-preference){
   .view{transition:opacity 220ms var(--ease-out),transform 220ms var(--ease-out)}
@@ -112,10 +120,10 @@ th{font-weight:600}
   .dot-in{animation:dot-in 250ms var(--ease-out) both}
   .map svg.trail path{stroke-dasharray:100;animation:trail-draw 900ms var(--ease-out) 100ms both}
   main>article{animation:rise-in 300ms var(--ease-out) both}
-  main>article:nth-of-type(2){animation-delay:80ms}
-  main>article:nth-of-type(3){animation-delay:160ms}
+  main>article:nth-of-type(2){animation-delay:60ms}
+  main>article:nth-of-type(3){animation-delay:120ms}
   html.js [data-word-reveal]:not(.is-ready){opacity:0}
-  html.js .word-reveal__word{display:inline-block;opacity:0;transform:translate3d(0,20px,0);transition:opacity 800ms var(--ease-out),transform 800ms var(--ease-out);transition-delay:calc(var(--word-index) * 70ms)}
+  html.js .word-reveal__word{display:inline-block;opacity:0;transform:translate3d(0,12px,0);transition:opacity 400ms var(--ease-out),transform 400ms var(--ease-out);transition-delay:calc(var(--word-index) * 60ms)}
   html.js [data-word-reveal].is-visible .word-reveal__word{opacity:1;transform:translate3d(0,0,0)}
 }
 @starting-style{

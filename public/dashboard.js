@@ -124,17 +124,17 @@ function Sessions({ revision, onSuccess, onError, onStart, onSettle }) {
   const steps = rows ? rows.reduce((total, row) => total + row.count, 0) : 0
   return h(React.Fragment, null,
     rows && rows.length ? h('p', { className: 'summary' },
-      h('span', null, h('strong', null, h(CountUp, { value: rows.length })), ' visits'),
-      h('span', null, h('strong', null, h(CountUp, { value: steps })), ' steps')) : null,
+      h('span', null, h('strong', null, h(CountUp, { value: rows.length })), rows.length === 1 ? ' visit' : ' visits'),
+      h('span', null, h('strong', null, h(CountUp, { value: steps })), steps === 1 ? ' step' : ' steps')) : null,
     h('div', { className: 'columns' },
     h('article', null, h('h2', null, 'Sessions'), content(list, rows, 'Open the demo to record your first visit.', rows => rows.map((row, i) =>
-      h('button', { key: row._id, className: 'row row-in', style: { animationDelay: Math.min(i, 8) * 60 + 'ms' }, title: row._id, 'aria-pressed': row._id === id, onClick: () => select(row._id) },
+      h('button', { key: row._id, className: 'row row-in', style: { animationDelay: Math.min(i, 5) * 60 + 'ms' }, title: row._id, 'aria-pressed': row._id === id, onClick: () => select(row._id) },
         h('strong', null, row._id.slice(0, 8)), h('span', null, plural(row.count, 'step', 'steps') + ', ' + offset(new Date(row.last) - new Date(row.first)) + ', started ' + new Date(row.first).toLocaleTimeString()), h('small', null, row.firstUrl), h('small', null, 'Last seen ' + new Date(row.last).toLocaleString()))),
       list.data?.truncated ? 'Showing the first 100 visits.' : null)),
     h('article', { className: 'journey', key: id }, h('h2', null, 'How this visit went'), !id ? h('p', null, 'Pick a visit to see what happened.') :
       agedOut ? h('p', { role: 'alert' }, 'This visit slipped out of the newest 100. Pick another visit to see how it went.') :
       content(journey, journeyRows, 'Nothing happened on this visit.', rows => h('ol', null, rows.map((e, i) =>
-        h('li', { key: e._id, className: 'item-in', style: { animationDelay: Math.min(i, 9) * 50 + 'ms' } }, h('strong', null, e.type === 'click' ? 'Click' : 'Page opened'), h('time', null, when(e).toLocaleString() + ', +' + offset(when(e) - when(rows[0]))), h('small', null, e.url),
+        h('li', { key: e._id, className: 'item-in', style: { animationDelay: Math.min(i, 5) * 50 + 'ms' } }, h('strong', null, e.type === 'click' ? 'Click' : 'Page opened'), h('time', null, when(e).toLocaleString() + ', +' + offset(when(e) - when(rows[0]))), h('small', null, e.url),
           e.type === 'click' && h('small', null, 'Clicked at (' + e.x + ', ' + e.y + ')')))),
         journey.data?.truncated ? 'Showing the first 1000 steps.' : null))))
 }
@@ -164,8 +164,8 @@ function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
           cells[cell] = (cells[cell] || 0) + 1
         }
         const max = Math.max(...Object.values(cells))
-        return h('div', null, h('p', null, plural(points.length, 'click', 'clicks') + '. Each spot sits where it fell on the whole page.'),
-          h('p', null, 'Darker spots got more clicks.'),
+        return h('div', null, h('p', { className: 'note' }, plural(points.length, 'click', 'clicks') + '. Each spot sits where it fell on the whole page.'),
+          h('p', { className: 'note' }, 'Darker spots got more clicks.'),
           h('div', { className: 'map', role: 'img', 'aria-label': 'Click positions from top left to bottom right' },
             h('svg', { className: 'trail', viewBox: '0 0 320 180', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' },
               h('path', { pathLength: '100', d: 'M28,152 C60,128 84,142 118,108 C152,74 196,92 232,58 C258,36 282,44 296,26' })),
@@ -175,7 +175,7 @@ function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
             const style = { left: (100 * p.x / p.width) + '%', top: (100 * p.y / p.height) + '%', opacity: 0.35 + 0.65 * strength, width: (14 + 10 * strength) + 'px', height: (14 + 10 * strength) + 'px' }
             // The trail line draws first, then the dots land while it is
             // still drawing, so the map reads as one sequence, not two.
-            if (points.length <= 100) { style.animationDelay = 150 + Math.min(i, 24) * 20 + 'ms' }
+            if (points.length <= 100) { style.animationDelay = 150 + Math.min(i, 12) * 20 + 'ms' }
             return h('i', { key: i, className: points.length <= 100 ? 'dot-in' : undefined, style })
           })))
       }, clicks.data?.truncated ? 'Showing the first 5000 clicks.' : null))))
