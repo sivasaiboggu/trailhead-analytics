@@ -63,16 +63,17 @@ h2{font-size:26px;font-weight:600;line-height:1.2;color:var(--pine);margin:0 0 2
 .scene{margin:0 0 24px;border:1px solid var(--hairline);border-radius:var(--radius-card);overflow:hidden;background:var(--sky)}
 .scene svg{display:block;width:100%;height:200px}
 .route-meta{font-size:14px;font-weight:500;color:var(--muted);margin:0 0 8px;font-variant-numeric:tabular-nums}
+.route-meta strong{color:var(--ink);font-weight:600}
 .route-meta + p{margin:0;max-width:none}
-.note{margin:0 0 8px}
-.note + .map{margin-top:16px}
+.note{margin:0 0 12px}
+.note + .map{margin-top:12px}
 .facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px;margin:0 0 24px}
 .facts div{padding:12px 0;border-bottom:1px solid var(--hairline)}
 .facts dt{font-size:13px;font-weight:500;color:var(--muted)}
-.facts dd{margin:4px 0 0;font-size:20px;font-weight:600;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.facts dd{margin:4px 0 0;font-size:28px;font-weight:600;line-height:1.1;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:break-word}
 article p{max-width:65ch}
 .summary{display:flex;gap:32px;flex-wrap:wrap;margin:0 0 20px}
-.summary span{display:block;font-size:14px;color:var(--muted)}
+.summary>span{display:block;font-size:14px;color:var(--muted)}
 .summary strong{display:block;font-size:32px;font-weight:600;line-height:1.1;color:var(--pine);font-variant-numeric:tabular-nums}
 nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
 .refresh{margin-left:auto}
@@ -119,6 +120,7 @@ details{padding:16px 0;border-top:1px solid var(--hairline)}
   .item-in{animation:rise-in 280ms var(--ease-out) both}
   .dot-in{animation:dot-in 250ms var(--ease-out) both}
   .map svg.trail path{stroke-dasharray:100;animation:trail-draw 900ms var(--ease-out) 100ms both}
+  .scene .light{animation:sky-light 2000ms var(--ease-out) both}
   main>article{animation:rise-in 300ms var(--ease-out) both}
   main>article:nth-of-type(2){animation-delay:60ms}
   main>article:nth-of-type(3){animation-delay:120ms}
@@ -135,5 +137,6 @@ details{padding:16px 0;border-top:1px solid var(--hairline)}
 @keyframes rise-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @keyframes dot-in{from{transform:translate(-50%,-50%) scale(.8)}to{transform:translate(-50%,-50%) scale(1)}}
 @keyframes trail-draw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes sky-light{from{transform:translateX(-420px)}to{transform:translateX(0)}}
 @keyframes skpulse{0%,100%{opacity:.55}50%{opacity:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none !important;animation:none !important}.view,.journey,.map,.status{transition:opacity 200ms var(--ease-out) !important}}

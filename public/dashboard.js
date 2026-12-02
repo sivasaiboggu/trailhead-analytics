@@ -164,8 +164,7 @@ function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
           cells[cell] = (cells[cell] || 0) + 1
         }
         const max = Math.max(...Object.values(cells))
-        return h('div', null, h('p', { className: 'note' }, plural(points.length, 'click', 'clicks') + '. Each spot sits where it fell on the whole page.'),
-          h('p', { className: 'note' }, 'Darker spots got more clicks.'),
+        return h('div', null, h('p', { className: 'note' }, plural(points.length, 'click', 'clicks') + '. Each spot sits where it fell on the whole page. Darker spots got more clicks.'),
           h('div', { className: 'map', role: 'img', 'aria-label': 'Click positions from top left to bottom right' },
             h('svg', { className: 'trail', viewBox: '0 0 320 180', preserveAspectRatio: 'xMidYMid slice', 'aria-hidden': 'true' },
               h('path', { pathLength: '100', d: 'M28,152 C60,128 84,142 118,108 C152,74 196,92 232,58 C258,36 282,44 296,26' })),
