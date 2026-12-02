@@ -131,8 +131,12 @@ app.get('/api/clicks', async (req, res) => {
   const found = await events.find({ type: 'click', url, pointer: true }, { projection: { _id: 0, x: 1, y: 1, width: 1, height: 1 } }).limit(CLICK_LIMIT + 1).toArray()
   res.json({ clicks: found.slice(0, CLICK_LIMIT), truncated: found.length > CLICK_LIMIT })
 })
-for (const [name, path] of Object.entries({ react: 'react/umd/react.production.min.js', reactdom: 'react-dom/umd/react-dom.production.min.js' }))
+for (const [name, path] of Object.entries({ react: 'react/umd/react.production.min.js', reactdom: 'react-dom/umd/react-dom.production.min.js', p5: 'p5/lib/p5.min.js', lenis: 'lenis/dist/lenis.min.js', gsap: 'gsap/dist/gsap.min.js' }))
   app.get('/vendor/' + name + '.js', (_, res) => res.sendFile(resolve(serverDir, 'node_modules', path)))
+app.get('/vendor/three.module.js', (_, res) => res.sendFile(resolve(serverDir, 'node_modules/three/build/three.module.js')))
+// three 0.187 splits its module build: three.module.js imports
+// ./three.core.js, so the whole build directory is served under /vendor.
+app.get('/vendor/three.:file', (req, res) => res.sendFile(resolve(serverDir, 'node_modules/three/build', 'three.' + req.params.file)))
 app.use(express.static(join(serverDir, 'public')))
 app.use((err, req, res, next) => { console.error(err.message); res.status(err.status || 500).json({ error: 'Request failed' }) })
 const server = app.listen(port, host, () => {

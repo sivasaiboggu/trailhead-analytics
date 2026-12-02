@@ -127,13 +127,13 @@ function Sessions({ revision, onSuccess, onError, onStart, onSettle }) {
       h('span', null, h('strong', null, h(CountUp, { value: rows.length })), rows.length === 1 ? ' visit' : ' visits'),
       h('span', null, h('strong', null, h(CountUp, { value: steps })), steps === 1 ? ' step' : ' steps')) : null,
     h('div', { className: 'columns' },
-    h('article', null, h('h2', null, 'Sessions'), content(list, rows, 'Open the demo to record your first visit.', rows => rows.map((row, i) =>
+    h('article', null, h('h3', null, 'Sessions'), content(list, rows, 'Open the demo to record your first visit.', rows => rows.map((row, i) =>
       h('button', { key: row._id, className: 'row row-in', style: { animationDelay: Math.min(i, 5) * 60 + 'ms' }, title: row._id, 'aria-pressed': row._id === id, onClick: () => select(row._id) },
         h('strong', null, row._id.slice(0, 8)), h('span', null, plural(row.count, 'step', 'steps') + ', ' + offset(new Date(row.last) - new Date(row.first)) + ', started ' + new Date(row.first).toLocaleTimeString()), h('small', null, row.firstUrl), h('small', null, 'Last seen ' + new Date(row.last).toLocaleString()))),
       list.data?.truncated ? 'Showing the first 100 visits.' : null)),
-    h('article', { className: 'journey', key: id }, h('h2', null, 'How this visit went'), !id ? h('p', null, 'Pick a visit to see what happened.') :
+    h('article', { className: 'journey', key: id }, h('h3', null, 'How this visit went'), !id ? h('p', null, 'Pick a visit to see what happened.') :
       agedOut ? h('p', { role: 'alert' }, 'This visit slipped out of the newest 100. Pick another visit to see how it went.') :
-      content(journey, journeyRows, 'Nothing happened on this visit.', rows => h('ol', null, rows.map((e, i) =>
+      content(journey, journeyRows, 'Nothing happened on this visit.', rows => h('ol', { className: 'timeline' }, rows.map((e, i) =>
         h('li', { key: e._id, className: 'item-in', style: { animationDelay: Math.min(i, 5) * 50 + 'ms' } }, h('strong', null, e.type === 'click' ? 'Click' : 'Page opened'), h('time', null, when(e).toLocaleString() + ', +' + offset(when(e) - when(rows[0]))), h('small', null, e.url),
           e.type === 'click' && h('small', null, 'Clicked at (' + e.x + ', ' + e.y + ')')))),
         journey.data?.truncated ? 'Showing the first 1000 steps.' : null))))
@@ -153,7 +153,7 @@ function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
   const clicksPath = url && '/api/clicks?url=' + encodeURIComponent(url)
   const clicks = useData(clicksPath, revision, { onStart, onSettle })
   const points = clicks.data && clicks.path === clicksPath ? clicks.data.clicks : null
-  return h('article', null, h('h2', null, 'Click map'), content(pages, urls, 'Take a walk through the demo to add a page.', urls =>
+  return h('article', null, h('h3', null, 'Click map'), content(pages, urls, 'Take a walk through the demo to add a page.', urls =>
     h('div', null,
       pageGone ? h('p', { role: 'alert' }, 'That page is no longer on the list. Showing the first page instead.') : null,
       h('label', null, 'Page ', h('select', { value: url, onChange: e => select(e.target.value) }, urls.map(u => h('option', { key: u }, u)))),
@@ -182,13 +182,8 @@ function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
 function App() {
   const [view, set] = useState('Sessions')
   const [revision, refresh] = useState(0)
-  // The headline is rendered by React after word-reveal.js runs, so the
-  // word reveal is started again once the app has mounted. The split is
-  // guarded per element, so a second call changes nothing on the static
-  // pages, which have no React mount.
-  useEffect(() => {
-    if (typeof window.initWordReveals === 'function') window.initWordReveals()
-  }, [])
+  // The heading and lede are static HTML on the page now, so the app
+  // only renders the view switch and the views themselves.
   const [updated, setUpdated] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -244,9 +239,8 @@ function App() {
     if (header) header.style.setProperty('--bearing', (refreshing ? sweep : (view === 'Click map' ? 90 : 0)) + 'deg')
   }, [view, refreshing, sweep])
   const hooks = { onSuccess: markUpdated, onError: markFailed, onStart: markStart, onSettle: markSettle }
-  return h(React.Fragment, null, h('h1', { 'data-word-reveal': true }, 'Your trails'),
-    h('p', { className: 'lede' }, 'Who came by, what they did, and where they clicked.'),
-    h('nav', null, ...['Sessions', 'Click map'].map(v => h('button', { key: v, 'aria-pressed': view === v, onClick: () => set(v) }, v)),
+  return h(React.Fragment, null,
+    h('nav', { className: 'view-nav' }, ...['Sessions', 'Click map'].map(v => h('button', { key: v, 'aria-pressed': view === v, onClick: () => set(v) }, v)),
       h('button', { className: 'refresh', onClick: () => refresh(v => v + 1) }, 'Refresh'),
       updated && h('small', { className: 'status' }, 'Updated ' + updated),
       refreshing && h('small', { className: 'status' }, 'Refreshing…'),

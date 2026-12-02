@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" data-type="software" data-buttons="arrow" data-radius="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="description" content="About Trailhead: a small analytics tool that follows a visit from the first page view to the last click.">
+<meta property="og:title" content="About Trailhead: a small tool that follows a visit">
+<meta property="og:description" content="A small tool for following a visit, built the way you would pin notes to a board at the start of a trail.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>About Trailhead: a small tool that follows a visit</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/word-reveal.js"></script>
+</head>
+<body>
+<header class="site">
+<a class="skip" href="#main">Skip to content</a>
+<div class="brand">
+<svg class="compass" viewBox="0 0 36 36" aria-hidden="true">
+<circle class="ring" cx="18" cy="18" r="16.5"/>
+<line class="tick tick-north" x1="18" y1="2.5" x2="18" y2="7"/>
+<line class="tick" x1="33.5" y1="18" x2="29" y2="18"/>
+<line class="tick" x1="18" y1="33.5" x2="18" y2="29"/>
+<line class="tick" x1="2.5" y1="18" x2="7" y2="18"/>
+<g class="compass-needle">
+<polygon points="18,7 20.5,18 18,29 15.5,18"/>
+</g>
+<circle class="hub" cx="18" cy="18" r="1.8"/>
+</svg>
+<strong>Trailhead</strong>
+</div>
+<nav class="site-nav" aria-label="Main">
+<a href="/#app">See your trails</a>
+<a href="/about.html" aria-current="page">About</a>
+<a class="nav-btn" href="/demo.html">Open demo</a>
+</nav>
+</header>
+<main class="page" id="main" tabindex="-1">
+<figure class="scene" role="img" aria-label="Pine ridges above the trailhead at first light">
+<svg viewBox="0 0 1100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#efe8d6" stop-opacity=".55"/>
+<stop offset="1" stop-color="#efe8d6" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="daylight" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fbf8ef" stop-opacity=".85"/>
+<stop offset=".6" stop-color="#fbf8ef" stop-opacity=".45"/>
+<stop offset="1" stop-color="#fbf8ef" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="1100" height="200" fill="#efe8d6"/>
+<ellipse class="light" cx="550" cy="66" rx="340" ry="64" fill="url(#daylight)"/>
+<path d="M0,120 L140,78 L260,116 L400,66 L560,118 L720,74 L880,120 L1100,84 L1100,200 L0,200 Z" fill="#2f5233" opacity=".10"/>
+<rect x="0" y="56" width="1100" height="110" fill="url(#haze)"/>
+<path d="M0,150 L120,112 L240,146 L380,104 L520,152 L660,110 L800,150 L940,112 L1100,148 L1100,200 L0,200 Z" fill="#2f5233" opacity=".18"/>
+<path d="M0,176 L160,132 L300,168 L470,128 L640,172 L820,134 L980,170 L1100,142 L1100,200 L0,200 Z" fill="#2f5233" opacity=".34"/>
+<path d="M60,200 L84,158 L108,200 Z M120,200 L140,166 L160,200 Z M880,200 L904,160 L928,200 Z M940,200 L958,170 L976,200 Z" fill="#2f5233" opacity=".45"/>
+<path d="M40,198 C140,176 240,164 340,152 C400,144 440,134 470,130 C520,142 580,158 640,172 C700,184 760,192 820,198" fill="none" stroke="#fdfcf6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="700" cy="52" r="46" fill="#b4552d" opacity=".12"/>
+<circle cx="700" cy="52" r="26" fill="#b4552d" opacity=".28"/>
+</svg>
+</figure>
+<h1 data-word-reveal>About Trailhead</h1>
+<p class="lede">A small tool for following a visit, built the way you would pin notes to a board at the start of a trail.</p>
+<div class="about-grid">
+<article class="about-what">
+<h2>What it is</h2>
+<p>Trailhead pairs a small script you add to your page with a board that shows the visits it records. A page view, a click, a move to the next page: each one lands in order, on one line, so a visit reads like a walk.</p>
+</article>
+<article class="about-who">
+<h2>Who it is for</h2>
+<p>Anyone with a small site who wants to know what visitors actually do, without a dashboard that needs learning first. The demo walks a ridge route, so you can try the whole loop in a minute.</p>
+</article>
+<article class="about-how">
+<h2>How it works</h2>
+<ol class="steps">
+<li><p>Add the tracker script to your pages. It sends page views and real pointer clicks to the Trailhead server, which keeps them as sessions.</p></li>
+<li><p>Open your trails to read a session as a journey.</p></li>
+<li><p>Switch to the click map to see where the clicks landed.</p></li>
+</ol>
+</article>
+</div>
+</main>
+<footer class="closing footer--dark">
+<div class="wrap">
+<div class="close--word">
+<div class="close__head">
+<h2>Try the walk</h2>
+<a class="btn-primary btn--xl" href="/demo.html">Open demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6 H10 M7 3 L10 6 L7 9"/></svg></a>
+</div>
+<p class="lede">Walk the ridge route once, then open your trails and watch your own visit arrive.</p>
+</div>
+<p class="closing__name" aria-hidden="true">Trailhead</p>
+<nav class="closing__links" aria-label="Footer">
+<div class="grid">
+<div class="span-6">
+<a class="nav__logo" href="/"><svg class="compass" viewBox="0 0 36 36" aria-hidden="true">
+<circle class="ring" cx="18" cy="18" r="16.5"/>
+<line class="tick tick-north" x1="18" y1="2.5" x2="18" y2="7"/>
+<line class="tick" x1="33.5" y1="18" x2="29" y2="18"/>
+<line class="tick" x1="18" y1="33.5" x2="18" y2="29"/>
+<line class="tick" x1="2.5" y1="18" x2="7" y2="18"/>
+<g class="compass-needle">
+<polygon points="18,7 20.5,18 18,29 15.5,18"/>
+</g>
+<circle class="hub" cx="18" cy="18" r="1.8"/>
+</svg>Trailhead</a>
+<p class="footer__lede">A small tool for following a visit, built the way you would pin notes to a board at the start of a trail.</p>
+</div>
+<div class="footer__col span-3">
+<h3>Trails</h3>
+<ul>
+<li><a href="/#app">Your trails</a></li>
+<li><a href="/demo.html">Open demo</a></li>
+<li><a href="/about.html" aria-current="page">About</a></li>
+</ul>
+</div>
+<div class="footer__col span-3">
+<h3>Routes</h3>
+<ul>
+<li><a href="/demo.html">The ridge walk</a></li>
+<li><a href="/trail.html">Routes on the list</a></li>
+</ul>
+</div>
+</div>
+</nav>
+<p class="footer__legal"><span>Trailhead</span><span>2026</span></p>
+</div>
+</footer>
+</body>
+</html>

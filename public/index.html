@@ -1,7 +1,293 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f7f4ec"><meta name="description" content="Trailhead shows visits as they happen: who came by, what they did, and where they clicked."><title>Trailhead · Session analytics</title><link rel="stylesheet" href="/style.css"><script defer src="/vendor/react.js"></script><script defer src="/vendor/reactdom.js"></script><script defer src="/dashboard.js"></script><script defer src="/word-reveal.js"></script></head><body><a class="skip" href="#app">Skip to dashboard</a><header class="site"><div class="brand"><svg class="compass" viewBox="0 0 36 36" aria-hidden="true"><circle class="ring" cx="18" cy="18" r="16.5"/><line class="tick tick-north" x1="18" y1="2.5" x2="18" y2="7"/><line class="tick" x1="33.5" y1="18" x2="29" y2="18"/><line class="tick" x1="18" y1="33.5" x2="18" y2="29"/><line class="tick" x1="2.5" y1="18" x2="7" y2="18"/><g class="compass-needle"><polygon points="18,7 20.5,18 18,29 15.5,18"/></g><circle class="hub" cx="18" cy="18" r="1.8"/></svg><strong>Trailhead</strong></div><a href="/demo.html" target="_blank" rel="noopener">Open demo</a></header><div class="hero"><figure class="scene" role="img" aria-label="Pine ridges above the trailhead at first light"><svg viewBox="0 0 1100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe8d6" stop-opacity=".55"/><stop offset="1" stop-color="#efe8d6" stop-opacity="0"/></linearGradient><radialGradient id="daylight" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#fbf8ef" stop-opacity=".85"/><stop offset=".6" stop-color="#fbf8ef" stop-opacity=".45"/><stop offset="1" stop-color="#fbf8ef" stop-opacity="0"/></radialGradient></defs><rect width="1100" height="200" fill="#efe8d6"/><ellipse class="light" cx="550" cy="66" rx="340" ry="64" fill="url(#daylight)"/><path d="M0,120 L140,78 L260,116 L400,66 L560,118 L720,74 L880,120 L1100,84 L1100,200 L0,200 Z" fill="#2f5233" opacity=".10"/><rect x="0" y="56" width="1100" height="110" fill="url(#haze)"/><path d="M0,150 L120,112 L240,146 L380,104 L520,152 L660,110 L800,150 L940,112 L1100,148 L1100,200 L0,200 Z" fill="#2f5233" opacity=".18"/><path d="M0,176 L160,132 L300,168 L470,128 L640,172 L820,134 L980,170 L1100,142 L1100,200 L0,200 Z" fill="#2f5233" opacity=".34"/><path d="M60,200 L84,158 L108,200 Z M120,200 L140,166 L160,200 Z M880,200 L904,160 L928,200 Z M940,200 L958,170 L976,200 Z" fill="#2f5233" opacity=".45"/><path d="M40,198 C140,176 240,164 340,152 C400,144 440,134 470,130 C520,142 580,158 640,172 C700,184 760,192 820,198" fill="none" stroke="#fdfcf6" stroke-width="2" stroke-linecap="round"/><circle cx="700" cy="52" r="46" fill="#b4552d" opacity=".12"/><circle cx="700" cy="52" r="26" fill="#b4552d" opacity=".28"/></svg></figure></div><main id="app" tabindex="-1"><p>Loading your trails… If this message stays, the dashboard scripts did not load. Run `npm install` first.</p></main><script>
+<!doctype html>
+<html lang="en" data-type="software" data-buttons="arrow" data-radius="soft">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f4ec">
+<meta name="page-type" content="software">
+<meta name="site-kind" content="software">
+<meta name="description" content="Trailhead is session analytics for small sites: who came by, what they did, and where they clicked.">
+<meta property="og:title" content="Trailhead: session analytics for small sites">
+<meta property="og:description" content="Trailhead keeps a note of who came by, what they did, and where they clicked.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Trailhead: session analytics for small sites</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.error))})</script>
+<script defer src="/vendor/react.js"></script>
+<script defer src="/vendor/reactdom.js"></script>
+<script defer src="/dashboard.js"></script>
+<script defer src="/word-reveal.js"></script>
+<script defer src="/vendor/p5.js"></script>
+<script defer src="/vendor/lenis.js"></script>
+<script defer src="/vendor/gsap.js"></script>
+<script defer src="/scroll-engine.js"></script>
+<script defer src="/hero-art.js"></script>
+<script defer src="/hero-frame.js"></script>
+<script defer src="/moments.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<script type="module" src="/journey.js"></script>
+</head>
+<body>
+<header class="site">
+<a class="skip" href="#app">Skip to dashboard</a>
+<div class="brand">
+<svg class="compass" viewBox="0 0 36 36" aria-hidden="true">
+<circle class="ring" cx="18" cy="18" r="16.5"/>
+<line class="tick tick-north" x1="18" y1="2.5" x2="18" y2="7"/>
+<line class="tick" x1="33.5" y1="18" x2="29" y2="18"/>
+<line class="tick" x1="18" y1="33.5" x2="18" y2="29"/>
+<line class="tick" x1="2.5" y1="18" x2="7" y2="18"/>
+<g class="compass-needle">
+<polygon points="18,7 20.5,18 18,29 15.5,18"/>
+</g>
+<circle class="hub" cx="18" cy="18" r="1.8"/>
+</svg>
+<strong>Trailhead</strong>
+</div>
+<nav class="site-nav" aria-label="Main">
+<a href="#app">See your trails</a>
+<a href="/about.html">About</a>
+<a class="nav-btn" href="/demo.html">Open demo</a>
+</nav>
+</header>
+<main id="top">
+<section class="hero hero--split" data-enter aria-labelledby="hero-h">
+<div class="hero-art" id="hero-art" data-seed="20261202" aria-hidden="true"></div>
+<div class="wrap hero__grid">
+<div class="hero__text">
+<h1 id="hero-h" data-word-reveal>Session analytics for small sites</h1>
+<p class="hero__lead">Trailhead keeps a note of who came by, what they did, and where they clicked.</p>
+<p class="hero-actions">
+<a class="btn-primary" href="/demo.html">Open demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+<a class="btn-quiet" href="#app">See your trails</a>
+</p>
+<p class="hero-fact">One small script on your page. Nothing to sign up for to try it.</p>
+</div>
+<div class="hero__media">
+<div class="app-frame" id="hero-frame" aria-label="Preview of your trails">
+<div class="app-frame__bar" aria-hidden="true"><i></i><i></i><i></i><span>Your trails</span></div>
+<div class="app-frame__panes">
+<div class="app-frame__list"><p class="app-frame__empty">Open the demo to record your first visit.</p></div>
+<div class="app-frame__open"><p class="app-frame__empty">Pick a visit to see what happened.</p></div>
+</div>
+<p class="app-frame__foot"></p>
+</div>
+<div class="ly-float">
+<div class="ly-float__row"><span class="ly-live" aria-hidden="true"></span><span>Ridge walk</span></div>
+<div class="ly-float__title">8.4 km, 620 m up</div>
+</div>
+</div>
+</div>
+<form class="art-strip" id="art-controls">
+<p>Morning <output id="art-seed-value">20261202</output><span class="art-strip__more">. The lines above are drawn fresh for that morning.</span></p>
+<details class="art-more">
+<summary>Change the morning</summary>
+<div class="art-fields">
+<label>Seed <input id="art-seed" type="number" value="20261202" min="1" max="999999"></label>
+<label>Lines <input id="art-lines" type="range" min="20" max="300" step="10" value="90"><output id="art-lines-value">90</output></label>
+<label>Drift <input id="art-speed" type="range" min="0" max="2" step="0.1" value="0.6"><output id="art-speed-value">0.6</output></label>
+<label>Colour <select id="art-colour"><option value="mixed" selected>Mixed</option><option value="pine">Pine</option><option value="clay">Clay</option></select></label>
+<button type="button" id="art-again">Try another morning</button>
+</div>
+</details>
+</form>
+</section>
+<section class="notes" id="notes" aria-labelledby="notes-h">
+<div class="wrap">
+<h2 id="notes-h">What Trailhead keeps note of</h2>
+<div class="notes__grid">
+<article class="note-wide">
+<h3>Follow a visit</h3>
+<p>One visit, in order, from the first page to the last click.</p>
+<figure class="scene" role="img" aria-label="Pine ridges above the trailhead at first light">
+<svg viewBox="0 0 1100 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#efe8d6" stop-opacity=".55"/>
+<stop offset="1" stop-color="#efe8d6" stop-opacity="0"/>
+</linearGradient>
+<radialGradient id="daylight" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fbf8ef" stop-opacity=".85"/>
+<stop offset=".6" stop-color="#fbf8ef" stop-opacity=".45"/>
+<stop offset="1" stop-color="#fbf8ef" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="1100" height="200" fill="#efe8d6"/>
+<ellipse class="light" cx="550" cy="66" rx="340" ry="64" fill="url(#daylight)"/>
+<path d="M0,120 L140,78 L260,116 L400,66 L560,118 L720,74 L880,120 L1100,84 L1100,200 L0,200 Z" fill="#2f5233" opacity=".10"/>
+<rect x="0" y="56" width="1100" height="110" fill="url(#haze)"/>
+<path d="M0,150 L120,112 L240,146 L380,104 L520,152 L660,110 L800,150 L940,112 L1100,148 L1100,200 L0,200 Z" fill="#2f5233" opacity=".18"/>
+<path d="M0,176 L160,132 L300,168 L470,128 L640,172 L820,134 L980,170 L1100,142 L1100,200 L0,200 Z" fill="#2f5233" opacity=".34"/>
+<path d="M60,200 L84,158 L108,200 Z M120,200 L140,166 L160,200 Z M880,200 L904,160 L928,200 Z M940,200 L958,170 L976,200 Z" fill="#2f5233" opacity=".45"/>
+<path d="M40,198 C140,176 240,164 340,152 C400,144 440,134 470,130 C520,142 580,158 640,172 C700,184 760,192 820,198" fill="none" stroke="#fdfcf6" stroke-width="2" stroke-linecap="round"/>
+<circle cx="700" cy="52" r="46" fill="#b4552d" opacity=".12"/>
+<circle cx="700" cy="52" r="26" fill="#b4552d" opacity=".28"/>
+</svg>
+</figure>
+<ol class="walk">
+<li><time>09:41:02</time><span>Opened the ridge walk</span></li>
+<li><time>09:41:19</time><span>Read what to pack</span></li>
+<li><time>09:42:05</time><span>Clicked through to the route list</span></li>
+</ol>
+</article>
+<article>
+<h3>See where clicks land</h3>
+<div class="mini-map" aria-hidden="true">
+<i style="left:22%;top:30%"></i>
+<i style="left:48%;top:58%"></i>
+<i style="left:66%;top:34%"></i>
+<i style="left:80%;top:64%"></i>
+</div>
+<p>Every click pinned on the page it happened on.</p>
+</article>
+<article>
+<h3>Keep the story in one place</h3>
+<p>Sessions, journeys and click maps live on the same board, so nothing about a visit is split across tools.</p>
+</article>
+</div>
+</div>
+</section>
+<section class="journey" id="journey" data-big-scene aria-label="How a visit travels">
+<div class="journey-pin">
+<div class="journey-world">
+<svg class="journey-layer layer-sky" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<radialGradient id="daylight" cx="0.5" cy="0.5" r="0.5">
+<stop offset="0" stop-color="#fbf8ef" stop-opacity=".9"/>
+<stop offset=".6" stop-color="#fbf8ef" stop-opacity=".5"/>
+<stop offset="1" stop-color="#fbf8ef" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<rect width="1200" height="600" fill="#efe8d6"/>
+<ellipse class="layer-light layer-light-d" cx="850" cy="160" rx="240" ry="75" fill="url(#daylight)"/>
+<ellipse class="layer-light layer-light-m" cx="690" cy="160" rx="150" ry="60" fill="url(#daylight)"/>
+<rect class="layer-haze" width="1200" height="600" fill="#efe8d6" opacity=".55"/>
+</svg>
+<div class="journey-sun" id="journey-sun" aria-hidden="true"><div class="journey-sun--still" aria-hidden="true"></div></div>
+<div class="journey-layer layer-far">
+<svg class="journey-layer layer-far layer-far-d" viewBox="0 0 1200 600" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+<path d="M0,300 L150,240 L320,290 L480,220 L660,295 L840,235 L1020,300 L1200,260 L1200,600 L0,600 Z" fill="#2f5233" opacity=".10"/>
+</svg>
+<svg class="journey-layer layer-far layer-far-m" viewBox="0 0 700 900" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+<path d="M0,380 L120,330 L280,375 L450,320 L700,370 L700,900 L0,900 Z" fill="#2f5233" opacity=".14"/>
+</svg>
+</div>
+<div class="journey-layer layer-mid">
+<svg class="journey-layer layer-mid layer-mid-d" viewBox="0 0 1200 600" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+<path d="M0,380 L180,320 L360,375 L560,310 L760,380 L940,325 L1200,375 L1200,600 L0,600 Z" fill="#2f5233" opacity=".18"/>
+</svg>
+<svg class="journey-layer layer-mid layer-mid-m" viewBox="0 0 700 900" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+<path d="M0,520 L150,460 L350,520 L550,470 L700,515 L700,900 L0,900 Z" fill="#2f5233" opacity=".24"/>
+</svg>
+</div>
+<div class="journey-layer layer-near">
+<svg class="journey-layer layer-near layer-near-d" viewBox="0 0 1200 600" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+<path d="M0,470 L200,400 L420,465 L640,395 L860,470 L1040,410 L1200,460 L1200,600 L0,600 Z" fill="#2f5233" opacity=".34"/>
+<path d="M60,600 L84,520 L108,600 Z M120,600 L140,566 L160,600 Z M880,600 L904,540 L928,600 Z M940,600 L958,570 L976,600 Z" fill="#2f5233" opacity=".45"/>
+<path class="trail-ghost" d="M40,448 L200,392 L420,457 L640,387 L860,462 L1040,402 L1080,412" fill="none" stroke="#2f5233" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7" opacity=".35"/>
+<path class="trail-path trail-path-d" pathLength="1" d="M40,448 L200,392 L420,457 L640,387 L860,462 L1040,402 L1080,412" fill="none" stroke="#2f5233" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="cairn" aria-hidden="true"><ellipse cx="640" cy="384" rx="10" ry="4" fill="#2f5233" opacity=".5"/><ellipse cx="640" cy="378" rx="7" ry="3.5" fill="#2f5233" opacity=".5"/><ellipse cx="640" cy="373" rx="4.5" ry="3" fill="#2f5233" opacity=".5"/></g>
+<g class="waypoint" data-stop="North gate"><circle class="waypoint-dot" cx="40" cy="448" r="6"/><circle class="waypoint-core" cx="40" cy="448" r="2.5"/><text class="waypoint-label" x="52" y="440">North gate</text></g>
+<g class="waypoint" data-stop="First wooden bridge"><circle class="waypoint-dot" cx="420" cy="457" r="6"/><circle class="waypoint-core" cx="420" cy="457" r="2.5"/><text class="waypoint-label" x="420" y="440">First wooden bridge</text></g>
+<g class="waypoint" data-stop="Second cairn"><circle class="waypoint-dot" cx="860" cy="462" r="6"/><circle class="waypoint-core" cx="860" cy="462" r="2.5"/><text class="waypoint-label" x="860" y="445">Second cairn</text></g>
+<g class="waypoint" data-stop="Lunch rock"><circle class="waypoint-dot" cx="1080" cy="412" r="6"/><circle class="waypoint-core" cx="1080" cy="412" r="2.5"/><text class="waypoint-label" x="1068" y="404">Lunch rock</text></g>
+<ellipse cx="1080" cy="420" rx="14" ry="5" fill="#2f5233" opacity=".45"/>
+<g class="trail-rider trail-rider-d" transform="translate(40 448)">
+<rect x="-7" y="-7" width="14" height="14" fill="#2f5233" stroke="#fdfcf6" stroke-width="2"/>
+<circle r="2.5" fill="#fdfcf6"/>
+</g>
+</svg>
+<svg class="journey-layer layer-near layer-near-m" viewBox="0 0 700 900" preserveAspectRatio="xMinYMid slice" aria-hidden="true">
+<path d="M0,660 L180,590 L380,660 L560,600 L700,650 L700,900 L0,900 Z" fill="#2f5233" opacity=".34"/>
+<path d="M40,900 L64,820 L88,900 Z M600,900 L624,830 L648,900 Z" fill="#2f5233" opacity=".45"/>
+<path class="trail-ghost" d="M60,652 L180,582 L380,652 L560,592 L660,628" fill="none" stroke="#2f5233" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 7" opacity=".35"/>
+<path class="trail-path trail-path-m" pathLength="1" d="M60,652 L180,582 L380,652 L560,592 L660,628" fill="none" stroke="#2f5233" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<g class="cairn" aria-hidden="true"><ellipse cx="560" cy="589" rx="9" ry="3.5" fill="#2f5233" opacity=".5"/><ellipse cx="560" cy="584" rx="6" ry="3" fill="#2f5233" opacity=".5"/><ellipse cx="560" cy="580" rx="4" ry="2.5" fill="#2f5233" opacity=".5"/></g>
+<g class="waypoint" data-stop="North gate"><circle class="waypoint-dot" cx="60" cy="652" r="6"/><circle class="waypoint-core" cx="60" cy="652" r="2.5"/><text class="waypoint-label" x="72" y="644">North gate</text></g>
+<g class="waypoint" data-stop="First wooden bridge"><circle class="waypoint-dot" cx="380" cy="652" r="6"/><circle class="waypoint-core" cx="380" cy="652" r="2.5"/><text class="waypoint-label" x="380" y="634">Bridge</text></g>
+<g class="waypoint" data-stop="Second cairn"><circle class="waypoint-dot" cx="560" cy="592" r="6"/><circle class="waypoint-core" cx="560" cy="592" r="2.5"/><text class="waypoint-label" x="560" y="574">Cairn</text></g>
+<g class="waypoint" data-stop="Lunch rock"><circle class="waypoint-dot" cx="660" cy="628" r="6"/><circle class="waypoint-core" cx="660" cy="628" r="2.5"/><text class="waypoint-label" x="648" y="620">Lunch rock</text></g>
+<ellipse cx="660" cy="632" rx="12" ry="4" fill="#2f5233" opacity=".45"/>
+<g class="trail-rider trail-rider-m" transform="translate(60 652)">
+<rect x="-7" y="-7" width="14" height="14" fill="#2f5233" stroke="#fdfcf6" stroke-width="2"/>
+<circle r="2.5" fill="#fdfcf6"/>
+</g>
+</svg>
+</div>
+<div class="journey-apron" aria-hidden="true"></div>
+</div>
+<div class="journey-top">
+<h2>8.4 km, drawn as you scroll.</h2>
+<p class="journey-readout">Distance walked <span class="journey-km">0.0</span> km · Climbed <span class="journey-m">0</span> m of 620 m</p>
+</div>
+<article class="journey-step">
+<p class="step-no">First</p>
+<h3 class="step-title">First light</h3>
+<p class="step-body">A visit starts with a page view. Trailhead writes it down with the time and the page, before anything else happens.</p>
+<p class="leg-bars" aria-hidden="true">
+<i class="is-on"></i>
+<i></i>
+<i></i>
+</p>
+</article>
+</div>
+</section>
+<section class="board" id="trails" data-moment="iris-opens" aria-labelledby="trails-h">
+<div class="wrap">
+<div class="board__panel" id="board-panel">
+<h2 id="trails-h">Your trails</h2>
+<p class="lede">Who came by, what they did, and where they clicked.</p>
+<div id="app" tabindex="-1">
+<p>Loading your trails… If this message stays, the dashboard scripts did not load. Run `npm install` first.</p>
+</div>
+<div class="iris-ring" aria-hidden="true"></div>
+</div>
+</div>
+</section>
+</main>
+<footer class="closing footer--dark">
+<div class="wrap">
+<div class="closing__cta close--word">
+<div class="close__head">
+<h2 id="close-h" data-moment="letters-assemble">Start with the demo</h2>
+<a class="btn-primary btn--xl" href="/demo.html">Open demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+</div>
+<p class="lede">Walk the ridge route once, then open your trails and watch your own visit arrive.</p>
+<p class="closing__name" aria-hidden="true">Trailhead</p>
+</div>
+<div class="closing__links">
+<div class="grid">
+<div class="span-6">
+<a class="nav__logo" href="#top"><svg class="compass" viewBox="0 0 36 36" aria-hidden="true">
+<circle class="ring" cx="18" cy="18" r="16.5"/>
+<line class="tick tick-north" x1="18" y1="2.5" x2="18" y2="7"/>
+<line class="tick" x1="33.5" y1="18" x2="29" y2="18"/>
+<line class="tick" x1="18" y1="33.5" x2="18" y2="29"/>
+<line class="tick" x1="2.5" y1="18" x2="7" y2="18"/>
+<g class="compass-needle">
+<polygon points="18,7 20.5,18 18,29 15.5,18"/>
+</g>
+<circle class="hub" cx="18" cy="18" r="1.8"/>
+</svg>Trailhead</a>
+<p class="footer__lede">Session analytics for small sites.</p>
+</div>
+<div class="span-3 footer__col"><h3>Trails</h3><ul><li><a href="#app">Your trails</a></li><li><a href="/demo.html">Open demo</a></li><li><a href="/about.html">About</a></li></ul></div>
+<div class="span-3 footer__col"><h3>Routes</h3><ul><li><a href="/demo.html">The ridge walk</a></li><li><a href="/trail.html">Routes on the list</a></li></ul></div>
+</div>
+<div class="footer__legal"><span>Trailhead · 2026</span></div>
+</div>
+</div>
+</footer>
+<script>
 window.addEventListener('DOMContentLoaded', () => {
   if (!window.React || !window.ReactDOM) {
     document.getElementById('app').textContent = 'The dashboard did not load. Run `npm install` first.'
   }
 })
-</script></body></html>
+</script>
+</body>
+</html>
