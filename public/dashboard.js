@@ -182,6 +182,13 @@ function Heatmap({ revision, onSuccess, onError, onStart, onSettle }) {
 function App() {
   const [view, set] = useState('Sessions')
   const [revision, refresh] = useState(0)
+  // The headline is rendered by React after word-reveal.js runs, so the
+  // word reveal is started again once the app has mounted. The split is
+  // guarded per element, so a second call changes nothing on the static
+  // pages, which have no React mount.
+  useEffect(() => {
+    if (typeof window.initWordReveals === 'function') window.initWordReveals()
+  }, [])
   const [updated, setUpdated] = useState('')
   const [refreshing, setRefreshing] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -237,7 +244,8 @@ function App() {
     if (header) header.style.setProperty('--bearing', (refreshing ? sweep : (view === 'Click map' ? 90 : 0)) + 'deg')
   }, [view, refreshing, sweep])
   const hooks = { onSuccess: markUpdated, onError: markFailed, onStart: markStart, onSettle: markSettle }
-  return h(React.Fragment, null, h('h1', null, 'Your trails'),
+  return h(React.Fragment, null, h('h1', { 'data-word-reveal': true }, 'Your trails'),
+    h('p', { className: 'lede' }, 'Who came by, what they did, and where they clicked.'),
     h('nav', null, ...['Sessions', 'Click map'].map(v => h('button', { key: v, 'aria-pressed': view === v, onClick: () => set(v) }, v)),
       h('button', { className: 'refresh', onClick: () => refresh(v => v + 1) }, 'Refresh'),
       updated && h('small', { className: 'status' }, 'Updated ' + updated),

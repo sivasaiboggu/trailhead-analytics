@@ -46,3 +46,8 @@ if (document.readyState === 'loading') {
 } else {
   initWordReveals()
 }
+
+// The dashboard headline is rendered by React after this script runs,
+// so the dashboard calls this again once its app has mounted. The split
+// is guarded per element, so calling it twice is harmless.
+window.initWordReveals = initWordReveals
