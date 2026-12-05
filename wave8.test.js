@@ -20,11 +20,14 @@ const css = read('public/style.css')
 const server = read('server.js')
 const pkg = JSON.parse(read('package.json'))
 
-test('hero is split: text on the left, a live app-frame on the right', () => {
+test('hero is a trail poster: full-bleed photo, glass wordmark, poster type', () => {
   assert.match(index, /<h1 id="hero-h" data-word-reveal>Session analytics for small sites</)
-  assert.match(index, /class="wrap hero__grid"/)
-  assert.match(index, /class="hero__text"/)
-  assert.match(index, /class="hero__media"/)
+  assert.match(index, /class="hero poster" data-enter/)
+  assert.match(index, /class="hero__photo" src="https:\/\/images\.unsplash\.com\/photo-1497334426377-e0794ccee290/)
+  assert.match(index, /class="glass-wordmark" id="glass-wordmark"/)
+  assert.match(index, /src="\/glass\/mount-entry\.js"/)
+  assert.match(index, /class="halftone-band"/)
+  assert.match(index, /class="preview" id="preview"/)
   assert.match(index, /class="app-frame" id="hero-frame"/)
   assert.match(index, /class="app-frame__foot"/)
   assert.match(index, /class="ly-float"/)
@@ -35,7 +38,7 @@ test('hero is split: text on the left, a live app-frame on the right', () => {
   assert.match(heroFrame, /No visits yet\. Open the demo to record your first visit\./)
   assert.match(heroFrame, /on the board/)
   assert.match(index, /class="btn-primary" href="\/demo\.html">Open demo/)
-  assert.match(index, /class="btn-quiet" href="#app">See your trails</)
+  assert.match(index, /class="btn-quiet btn-quiet--on-photo" href="#preview">See it work/)
 })
 
 test('hero carries the generative art with the chosen seed', () => {

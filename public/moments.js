@@ -9,11 +9,11 @@
   var small = window.matchMedia('(max-width: 639px)').matches
   var hasGsap = typeof gsap !== 'undefined'
 
-  // Hero entrance: the lead, the buttons, the fact, the frame and the
-  // art strip rise once on load. The h1 keeps its own word reveal.
+  // Hero entrance: the wordmark, the lead, the buttons and the fact
+  // rise once on load. The h1 keeps its own word reveal.
   var hero = document.querySelector('[data-enter]')
   if (hero && hasGsap && !reduced) {
-    var targets = hero.querySelectorAll('.hero__lead, .hero-actions, .hero-fact, .hero__media, .art-strip')
+    var targets = hero.querySelectorAll('.glass-wordmark, .hero__lead, .hero-actions, .hero-fact')
     gsap.from(targets, {
       y: 24, autoAlpha: 0, duration: 0.8, ease: 'power2.out', stagger: 0.08,
       // The inline styles are cleared when the entrance finishes, so

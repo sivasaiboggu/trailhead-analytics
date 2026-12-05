@@ -1,4 +1,7 @@
 node_modules/
 .env
 *.log
+# Local-only binaries and scratch: the share image is a JPEG, never committed.
+public/share.jpg
+.scratch/
 

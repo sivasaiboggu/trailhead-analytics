@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f7f4ec">
+<meta name="theme-color" content="#c05a2e">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
 <meta name="description" content="Trailhead is session analytics for small sites: who came by, what they did, and where they clicked.">
@@ -15,6 +15,7 @@
 <title>Trailhead: session analytics for small sites</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/glass/mount-entry.css">
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
 <script>window.__errors=[];window.addEventListener('error',function(e){window.__errors.push(String(e.message||e.error))})</script>
 <script defer src="/vendor/react.js"></script>
@@ -28,6 +29,8 @@
 <script defer src="/hero-art.js"></script>
 <script defer src="/hero-frame.js"></script>
 <script defer src="/moments.js"></script>
+<script type="module" src="/glass/mount-entry.js"></script>
+<script type="module" src="/halftone.js"></script>
 <script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
 <script type="module" src="/journey.js"></script>
 </head>
@@ -55,19 +58,27 @@
 </nav>
 </header>
 <main id="top">
-<section class="hero hero--split" data-enter aria-labelledby="hero-h">
-<div class="hero-art" id="hero-art" data-seed="20261202" aria-hidden="true"></div>
-<div class="wrap hero__grid">
-<div class="hero__text">
+<section class="hero poster" data-enter aria-labelledby="hero-h">
+<img class="hero__photo" src="https://images.unsplash.com/photo-1497334426377-e0794ccee290?auto=format&fit=crop&w=2400&q=80" alt="Layered mountain ridges in orange light at sunrise" fetchpriority="high" onerror="this.remove()">
+<div class="hero__scrim" aria-hidden="true"></div>
+<div class="wrap hero__inner">
+<div class="glass-wordmark" id="glass-wordmark" role="img" aria-label="Trailhead"><strong>Trailhead</strong></div>
 <h1 id="hero-h" data-word-reveal>Session analytics for small sites</h1>
 <p class="hero__lead">Trailhead keeps a note of who came by, what they did, and where they clicked.</p>
 <p class="hero-actions">
 <a class="btn-primary" href="/demo.html">Open demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
-<a class="btn-quiet" href="#app">See your trails</a>
+<a class="btn-quiet btn-quiet--on-photo" href="#preview">See it work</a>
 </p>
 <p class="hero-fact">One small script on your page. Nothing to sign up for to try it.</p>
 </div>
-<div class="hero__media">
+</section>
+<div class="halftone-band" aria-hidden="true"><canvas data-halftone></canvas></div>
+<section class="preview" id="preview" aria-labelledby="preview-h">
+<div class="wrap">
+<p class="kicker">Live preview</p>
+<h2 id="preview-h">Your trails, as they arrive</h2>
+<p class="lede">Open the demo, walk the ridge route, then come back here. Your own visit shows up in the frame below.</p>
+<div class="preview__frame">
 <div class="app-frame" id="hero-frame" aria-label="Preview of your trails">
 <div class="app-frame__bar" aria-hidden="true"><i></i><i></i><i></i><span>Your trails</span></div>
 <div class="app-frame__panes">
@@ -81,7 +92,7 @@
 <div class="ly-float__title">8.4 km, 620 m up</div>
 </div>
 </div>
-</div>
+<div class="hero-art" id="hero-art" data-seed="20261202" aria-hidden="true"></div>
 <form class="art-strip" id="art-controls">
 <p>Morning <output id="art-seed-value">20261202</output><span class="art-strip__more">. The lines above are drawn fresh for that morning.</span></p>
 <details class="art-more">
@@ -95,6 +106,7 @@
 </div>
 </details>
 </form>
+</div>
 </section>
 <section class="notes" id="notes" aria-labelledby="notes-h">
 <div class="wrap">
@@ -248,6 +260,34 @@
 </div>
 </div>
 </section>
+<section class="faq" id="faq" aria-labelledby="faq-h">
+<div class="wrap">
+<p class="kicker">Questions</p>
+<h2 id="faq-h">Asked, answered plainly</h2>
+<div class="faq__list">
+<div>
+<h3>What does Trailhead record?</h3>
+<p>Page views and real pointer clicks, with the time and the page they happened on. It never reads form values.</p>
+</div>
+<div>
+<h3>Do I need an account to try it?</h3>
+<p>No. Run it on your own machine, open the demo, and watch your own visit arrive on the board.</p>
+</div>
+<div>
+<h3>Where does the data live?</h3>
+<p>In MongoDB on your own machine. Nothing leaves it unless you put the server somewhere shared.</p>
+</div>
+<div>
+<h3>Is the demo traffic real?</h3>
+<p>Yes. The demo walks a ridge route in your browser, so every page view and click it records is a real one from your visit.</p>
+</div>
+<div>
+<h3>What does it cost?</h3>
+<p>Nothing. It is a small local build for review, not a hosted service.</p>
+</div>
+</div>
+</div>
+</section>
 </main>
 <footer class="closing footer--dark">
 <div class="wrap">
@@ -278,7 +318,7 @@
 <div class="span-3 footer__col"><h3>Trails</h3><ul><li><a href="#app">Your trails</a></li><li><a href="/demo.html">Open demo</a></li><li><a href="/about.html">About</a></li></ul></div>
 <div class="span-3 footer__col"><h3>Routes</h3><ul><li><a href="/demo.html">The ridge walk</a></li><li><a href="/trail.html">Routes on the list</a></li></ul></div>
 </div>
-<div class="footer__legal"><span>Trailhead · 2026</span></div>
+<div class="footer__legal"><span>Trailhead · 2026</span><span>Ridge photo: Ricardo Gomez Angel on Unsplash</span></div>
 </div>
 </div>
 </footer>

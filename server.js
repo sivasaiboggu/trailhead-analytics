@@ -137,6 +137,10 @@ app.get('/vendor/three.module.js', (_, res) => res.sendFile(resolve(serverDir, '
 // three 0.187 splits its module build: three.module.js imports
 // ./three.core.js, so the whole build directory is served under /vendor.
 app.get('/vendor/three.:file', (req, res) => res.sendFile(resolve(serverDir, 'node_modules/three/build', 'three.' + req.params.file)))
+// shaders.com WebGPU components (npm `shaders`, MIT): the Halftone
+// print bands import createShader from here. The whole dist tree is
+// served so the entry's relative imports resolve.
+app.use('/vendor/shaders', express.static(resolve(serverDir, 'node_modules/shaders/dist')))
 app.use(express.static(join(serverDir, 'public')))
 app.use((err, req, res, next) => { console.error(err.message); res.status(err.status || 500).json({ error: 'Request failed' }) })
 const server = app.listen(port, host, () => {

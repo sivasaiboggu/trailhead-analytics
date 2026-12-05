@@ -88,6 +88,22 @@ Cross-origin embedding is closed by default: `POST /api/events` answers CORS onl
 - Collection is best effort. Offline visits can be lost. A send the server rejects, or one that never reaches it, writes one console warning per session so the loss is visible. Page views correspond to document loads. Client-side routing would need a navigation hook. Including the tracker twice for the same endpoint records one page view, not two.
 - This local, single-site review build exposes anonymous ingestion and dashboard reads (see "Demo-only boundary" above). Compound indexes support session journeys and per-page click queries. Responses are bounded: 100 sessions, 1000 journey events, 5000 clicks per page, and each bounded response says when it cut results short.
 
+## Poster design
+
+The landing page is a trail poster: terracotta #C05A2E, Archivo
+bold, sharp corners, and the ridge at first light by Ricardo Gomez
+Angel on Unsplash running full-bleed behind the headline. The
+Trailhead wordmark is a ReactDrops Glass Slab Logo (vendored source
+in `components/glass-slab-logo/`, built with `npm run build:glass`);
+it falls back to the plain wordmark if the bundle or WebGL fails.
+The print bands use the shaders.com Halftone component over the
+same photo when WebGPU is available, and a CSS dot pattern when it
+is not, so the band always reads as print. The photo is remote; if
+it fails to load the page keeps its terracotta ground and stays
+readable. The dashboard itself stays quiet: pine rule, steady
+numbers, no decoration. The full brand rules live in
+`docs/redesign/wave10/brand-skill/SKILL.md`.
+
 ## Technical references
 
 - [MDN MouseEvent.pageX](https://developer.mozilla.org/en-US/docs/Web/API/MouseEvent/pageX) explains the document coordinate system used by the tracker.
